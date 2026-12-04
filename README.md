@@ -37,7 +37,8 @@ internal static class Program
     [STAThread]
     private static void Main()
     {
-        // Run in Free / Paper Trading mode (pass a Pro license key to enable live orders)
+        // debugMode: false (default) -> Full multi-threaded execution across all configured symbols
+        // debugMode: true            -> Single-thread debug mode on BTC only, bypassing market health checks for immediate strategy execution
         QuantTickEngine.Run<MyStrategy, Techniques>(debugMode: false);
     }
 }
