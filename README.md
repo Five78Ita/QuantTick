@@ -39,7 +39,7 @@ internal static class Program
     {
         // debugMode: false (default) -> Full multi-threaded execution across all configured symbols
         // debugMode: true            -> Single-thread debug mode on BTC only, bypassing market health checks for immediate strategy execution
-        QuantTickEngine.Run<MyStrategy, Techniques>(debugMode: false);
+        QuantTickEngine.Run<MyStrategy, Techniques>(debugMode: true);
     }
 }
 ```
