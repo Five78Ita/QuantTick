@@ -1,2 +1,48 @@
 # QuantTick
-[WIP] Multi-exchange algorithmic trading SDK for .NET 10 (Binance, Kraken, OKX, Crypto.com) with built-in WinForms UI, real-time market streams, technical indicators, and clean C# strategy APIs.
+
+> **Status: Work In Progress (WIP)** — QuantTick is currently under active development. Documentation, examples, and NuGet packages will be published here soon.
+
+**QuantTick** is a multi-exchange algorithmic trading SDK for **.NET 10** (`net10.0-windows`) designed for quantitative traders and C# developers.
+
+## Key Features
+
+- **Multi-Exchange Connectivity:** Native support for **Binance**, **Kraken**, **OKX**, and **Crypto.com** real-time market streams and order execution.
+- **Built-in WinForms Dashboard:** Ready-to-use desktop interface with live charts, multi-timeframe monitoring, strategy controls, and execution logs.
+- **Zero-Friction Strategy API:** Define your own technique `enum`, inherit from `TradingStrategy`, and implement clean C# logic with full IntelliSense support.
+- **Built-in Technical Indicators:** Fast, null-safe access to candles, multi-timeframe EMAs, and standard technical indicators directly inside your strategy.
+- **Debug & Paper Trading Mode:** Test strategies locally with single-thread debug mode or full multi-exchange simulation before going live.
+
+## Editions
+
+| Feature | Free Edition | Pro Edition |
+| :--- | :---: | :---: |
+| Built-in WinForms UI & Live Charts | Yes | Yes |
+| Real-Time Market Data & Indicators | Yes | Yes |
+| Custom C# Strategy Development & Debug | Yes | Yes |
+| Paper Trading / Simulation | Yes | Yes |
+| Live Order Execution (`Buy` / `Sell`) | — | Yes |
+
+## Quick Preview (Upcoming API)
+
+```csharp
+using QuantTick;
+
+public enum Techniques
+{
+    EmaCross
+}
+
+internal static class Program
+{
+    [STAThread]
+    private static void Main()
+    {
+        // Run in Free / Paper Trading mode (pass a Pro license key to enable live orders)
+        QuantTickEngine.Run<MyStrategy, Techniques>(licenseKey: null, debugMode: false);
+    }
+}
+```
+
+---
+
+*Copyright © 2026 Fabio Gordiano. All rights reserved.*
