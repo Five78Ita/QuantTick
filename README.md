@@ -38,7 +38,7 @@ internal static class Program
     private static void Main()
     {
         // Run in Free / Paper Trading mode (pass a Pro license key to enable live orders)
-        QuantTickEngine.Run<MyStrategy, Techniques>(licenseKey: null, debugMode: false);
+        QuantTickEngine.Run<MyStrategy, Techniques>(debugMode: false);
     }
 }
 ```
