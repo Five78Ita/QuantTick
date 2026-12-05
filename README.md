@@ -7,6 +7,12 @@ Built over 5 years of R&D, **QuantTick** is a real-time algorithmic trading engi
 
 ---
 
+⚡ Best Orders Filters Optimizer (Included in Free & Pro)
+
+Best Filters is a high-speed companion utility bundled with both the Free and Pro editions of QuantTick. It scans ~1.8 billion filter combinations across your historical orders in under 30 minutes to find the exact settings that maximize net profit—featuring hardware-calibrated time estimates, full pause/resume persistence, and real-time sync that automatically updates QuantTick's order report as new best results are found.
+
+---
+
 ## Core Innovations
 
 1. **Dual-Instance Adaptive Sync**: Run two synchronized instances (Shadow Simulation and Execution Engine) to test strategies with zero capital risk and automatically update filters based on market conditions.
