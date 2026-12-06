@@ -17,6 +17,7 @@ Best Filters is a high-speed companion utility bundled with both the Free and Pr
 1. **Dual-Instance Adaptive Sync**: Run two synchronized instances (Shadow Simulation and Execution Engine) to test strategies with zero capital risk and automatically update filters based on market conditions.
 2. **MAE Stop Loss & Filter Optimizer**: Utilize Maximum Adverse Excursion metrics and multidimensional filters to calculate optimal stop-loss percentages and apply it with one click.
 3. **24/7 Unattended Reliability**: Features a dedicated WatchDog process for ordered state recovery (active orders, golden coins, raw watchlists, and blocked coins), automatic dual-internet failover, and multi-layer safety guards.
+4. **Emergency Panic Close (Kill Switch)**: Thread-safe global liquidation method (`PanicClose()`) that immediately closes all open positions across active bots in case of market anomalies or sudden crashes.
 
 ---
 
@@ -25,6 +26,8 @@ Best Filters is a high-speed companion utility bundled with both the Free and Pr
 - **Zero-Friction Architecture**: Inherit from `TradingStrategy` and implement core override methods (`CalculateSymbolAvarage`, `Analyze`, and `ManageOpenOrdersAsync`).
 - **Null-Safe by Design & Fluent Syntax**: Out-of-range Kline queries return `EmptyKline` safely; chain indicators fluently (e.g., `GetKline(index).Ema(EmaPeriod.Ema60)`).
 - **Multi-Exchange Connectivity**: Real-time streams and Spot Market execution for Binance, Kraken, OKX, and Crypto.com.
+- **Geometric Trend & Crossover Analytics**: Zero-allocation extension methods returning real degrees—measure outlier-filtered trend angles (`Slope()` in `[-90°, +90°]`) and detect timeframe-validated crossovers with exact intersection angles (`CrossIndex(...)` in `[0°, 90°]`).
+- **Dynamic Live Order Adjustments**: Combine percentage-based (`IncrementTakeProfitAndStopLossPercent`) and fixed-price (`IncrementTakeProfitAndStopLossPrice`) TP/SL steps infinitely on open positions without cumulative rounding drift.
 
 ---
 
@@ -46,12 +49,17 @@ Best Filters is a high-speed companion utility bundled with both the Free and Pr
 | Paper Trading / Simulation | Yes | Yes |
 | Live Order Execution (`Buy` / `Sell`) | — | Yes |
 | Best Orders Filters Optimizer (~1.8B combinations) | Yes | Yes |
+| Geometric Trend Slope Analytics (`Slope()` on Klines & EMAs) | Yes | Yes |
+| Crossover Detection & Angle Analytics (`CrossIndex()`) | Yes | Yes |
+| Emergency Global Kill Switch (`PanicClose`) | Yes | Yes |
 
 ## Quick Preview (Upcoming API)
 
 ```csharp
+
 using Binance.Net.Interfaces;
 using QuantTick;
+using static QuantTick.StrategyKline;
 
 namespace MyCustomBot
 {
@@ -74,7 +82,7 @@ namespace MyCustomBot
             /////////////////////////////////////////////////////////////////////////////////////
             //                                                                                 //
             //                                VERY IMPORTANT!!!                                //
-            //                                                                                 // 
+            //                                                                                 //
             /////////////////////////////////////////////////////////////////////////////////////
 
             // Optional parameter 'debugMode' (default: false):
@@ -82,9 +90,9 @@ namespace MyCustomBot
             //   1. Disables multi-threading and streams ONLY BTC (no other symbols are downloaded from Binance).
             //   2. Bypasses overall Market health and BTC stability checks.
             //   3. Immediately triggers your strategy methods so you can step through Analyze() and ManageOpenOrdersAsync() right away.
-            // Always keep 'debugMode: false' (or omit it) for normal simulation and live trading.
+            // Always keep 'debugMode: false' (or omit it) for normal simulation or real live trading.
 
-            QuantTickEngine.Run<MyStrategy, CustomTechniques>(debugMode:false);
+            QuantTickEngine.Run<MyStrategy, CustomTechniques>(debugMode: true);
         }
     }
 
@@ -94,15 +102,18 @@ namespace MyCustomBot
     public class MyStrategy : TradingStrategy
     {
         // ====================================================================
-        // A. OPTIONAL: CUSTOM SYMBOL SCORE (RAW <-> STREAMING FILTER)
+        // A. OPTIONAL - CUSTOM SYMBOL SCORE (RAW <-> STREAMING FILTER)
         // ====================================================================
         // Executed when "Custom Symbol Avarage" is enabled in the UI parameters.
         // Default active timeframe here is TimeFrame.TF_1Hour (can inspect parallel timeframes via optional parameter).
+        // Determines whether the symbol can remain in streaming mode
         public override decimal CalculateSymbolAvarage()
         {
-            // Read-only access to symbol name, current price, and historical klines:
-            string symbolName = Symbol;
-            decimal lastPrice = CurrentPrice;
+            // Read-only access to symbol name, current price, avarage and daily percentage:
+            string symbolName = Data.Symbol;
+            decimal lastPrice = Data.CurrentPrice;
+            decimal symbolAvg = Data.Avarage;
+            decimal daylyPercentage = Data.Daily;
 
             // Retrieve the last 20 closed 1-hour klines (set includeOpenKline: true to include the live bar):
             IReadOnlyList<IBinanceKline> recentKlines = GetLatestKlines(count: 20, includeOpenKline: false);
@@ -111,25 +122,67 @@ namespace MyCustomBot
                 return 0m;
             }
 
-            // Here your code to calculate Symbol avarage as you prefer
+            // Write your code here to calculate the symbol average as you prefer.
+
+            /////////////////////////////////////////////////////////////////////////////////////
+            //                                                                                 //
+            //                                VERY IMPORTANT!!!                                //
+            //                                                                                 //
+            /////////////////////////////////////////////////////////////////////////////////////
 
             decimal avarage = 1.2m; //Just an example
 
-            // Return any numeric score evaluated against the global streaming threshold:
+            // Return a numeric score (min 0.5m, max 2.5m) evaluated against the global threshold
+            // to route the coin into real-time Streaming (when met) or Row mode.
 
             return avarage;
         }
 
         // ====================================================================
-        // B. ENTRY SIGNAL EVALUATION
+        // B. OPTIONAL EVALUATION TRIGGERING
+        // ====================================================================
+        // Executed on each market update for the active symbol and timeframe.
+        public override bool CanTrigger()
+        {
+            //Add your custom logic here to check global conditions before allowing triggers. 
+            return true;
+        }
+
+        // ====================================================================
+        // C. ENTRY SIGNAL EVALUATION
         // ====================================================================
         // Executed on each market update for the active symbol and timeframe.
         public override void Analyze()
         {
-            // Check if the technique is enabled and available in the current time slot/settings:
+            // Check if the technique is now enabled and available in the current time slot/settings:
             if (IsTechniqueNowAvail(CustomTechniques.DemoTechniqueA))
             {
-                // Here is your code...
+                // =========================================================================
+                // TREND SLOPE & CROSSOVER EXAMPLES (Degrees [-90°, +90°] & [0°, 90°])
+                // =========================================================================
+
+                // 1. Optional: Customize the global 45° reference scale (default is 0.5% per kline).
+                //    Applies to both Slope() and CrossIndex() angle calculations:
+                // SlopeSettings.Configure(fullScalePercent: 0.25m);
+
+                // 2. Measure the trend angle in degrees [-90°, +90°] of an EMA or Klines range
+                //    (automatically discards anomalous out-of-trend spikes):
+                decimal ema21Slope = GetEmaRange(EmaPeriod.Ema21, count: 10, includeCurrentKline: false).Slope();
+                decimal priceSlope = GetKlinesRange(startIndex: 990, count: 10).Slope();
+
+                // 3. Detect the most recent crossover between two EMAs (returns absolute index, or -1 if none)
+                //    and optionally read the intersection angle in real degrees [0°, 90°]:
+                var fastEma = GetEmaRange(EmaPeriod.Ema9, count: 10);
+                var slowEma = GetEmaRange(EmaPeriod.Ema21, count: 10);
+
+                int crossIndex = fastEma.CrossIndex(slowEma, out decimal crossAngle, CrossDirection.Above);
+
+                if (crossIndex != -1 && crossAngle >= 25.0m && ema21Slope > 10.0m)
+                {
+                    // Valid bullish crossover with a sharp angle (>= 25°) and upward trend confirmation:
+                    var crossKline = GetKline(crossIndex);
+                    Buy(CustomTechniques.DemoTechniqueA);
+                }
             }
 
             if (IsTechniqueNowAvail(CustomTechniques.DemoTechniqueB))
@@ -142,7 +195,7 @@ namespace MyCustomBot
                 // parameter to inspect any parallel timeframe safely without altering engine state.
 
                 TimeFrame activeTf = CurrentTimeFrame;
-                int lastIndex = GetKlinesMax();
+                int lastIndex = GetKlinesIndexMax();
                 if (lastIndex < 2)
                 {
                     return;
@@ -154,7 +207,7 @@ namespace MyCustomBot
                 IBinanceKline currentOpenKline = GetKline(lastIndex);
 
                 // Inspect a parallel higher timeframe without switching 'CurrentTimeFrame':
-                int higherTfLastIndex = GetKlinesMax(TimeFrame.TF_15Mins);
+                int higherTfLastIndex = GetKlinesIndexMax(TimeFrame.TF_15Mins);
                 IBinanceKline higherTfKline = GetKline(higherTfLastIndex - 1, TimeFrame.TF_15Mins);
 
                 // Built-in extension properties & fluent indicators directly available on any kline:
@@ -190,9 +243,12 @@ namespace MyCustomBot
                 IBinanceKline btcLastClosed = BtcData.GetKline(TimeFrame.TF_15Mins, btcLastIndex - 1);
                 bool isBtcBullish = btcLastClosed.IsGreen() && btcLastClosed.Ema(EmaPeriod.Ema20) > 0m;
 
+                GetEma(EmaPeriod.Ema10,10);
+
                 // ----------------------------------------------------------------
                 // ORDER EXECUTION & RETURNED OrderDetails SNAPSHOT
                 // ----------------------------------------------------------------
+                
                 if (isGreen && isBtcBullish && noRecentDojis && fastEma > 0m && slowEma > 0m && higherTfEma60 > 0m)
                 {
                     // Configure Take Profit and Stop Loss (percentage or exact price mode):
@@ -204,20 +260,20 @@ namespace MyCustomBot
                     // use the persistent 'CurrentOrder' property instead.
                     OrderDetails openedOrder = Buy(
                         technique: CustomTechniques.DemoTechniqueB,
-                        note: $"Symbol: {Symbol}. TF={activeTf} Body={bodyPct:F2}% BTC={btcPrice}",
+                        note: $"Symbol: {Data.Symbol}. TF={activeTf} Body={bodyPct:F2}% BTC={btcPrice}",
                         serializeOnStrategyLog: true);
 
                     if (openedOrder != null)
                     {
                         // Strategy logs are saved directly inside your application's execution directory
                         // alongside the executable (e.g., bin\Release\net...\StrategyLog.txt):
-                        AddStrategyLog($"Order created at {openedOrder.EntryPrice} on {Symbol}");
+                        AddStrategyLog($"Order created at {openedOrder.EntryPrice} on {Data.Symbol}");
                     }
                 }
             }
         }
         // ====================================================================
-        // C. LIVE OPEN ORDER MANAGEMENT
+        // C. OPTIONAL - LIVE OPEN ORDER MANAGEMENT
         // ====================================================================
         // Executed every 500 ms while an order is open AND "Custom Order Management" is enabled.
         public override async Task ManageOpenOrdersAsync()
@@ -240,12 +296,23 @@ namespace MyCustomBot
             if (gainPercent >= 1.0m && CurrentOrder.StopLoss < 0m)
             {
                 UpdateTakeProfitAndStopLossPercent(takeProfitPercent: 3.0m, stopLossPercent: 0.2m);
+
+                // Optionally, increment existing TP/SL values (by percentage or fixed price; both can be combined freely):
+                // IncrementTakeProfitAndStopLossPercent(takeProfitDeltaPercent: 0.75m, stopLossDeltaPercent: 0.5m);
+                // IncrementTakeProfitAndStopLossPrice(10m, 15m);
             }
 
             // Example: Close the position asynchronously when exit conditions are met:
-            if (CurrentPrice >= targetTakeProfit || elapsed.TotalHours >= 24)
+            if (Data.CurrentPrice >= targetTakeProfit || elapsed.TotalHours >= 24)
             {
                 await SellAsync();
+            }
+
+            bool panic = false;
+            // Example: Close all the positions asynchronously in case of emergency:
+            if (panic)
+            {
+                await PanicClose();
             }
         }
     }
