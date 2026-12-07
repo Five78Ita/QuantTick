@@ -96,29 +96,8 @@ Every streaming bot automatically maintains a lock-free, real-time **20-level Pa
 ## Quick Preview (Upcoming API)
 
 ```csharp
-
-using Binance.Net.Interfaces;
-using QuantTick;
-using static QuantTick.StrategyKline;
-
-namespace MyCustomBot
-{
-    // 1. Define your custom technique identifiers.
-    //    Each enum member is automatically synchronized with the QuantTick UI and database.
-    public enum CustomTechniques
-    {
-        DemoTechniqueA = 1,
-        DemoTechniqueB = 2
-    }
-
-    //============================================================================
-//QuantTick SDK - QUICK START TEMPLATE
 //============================================================================
-//HOW TO USE THIS TEMPLATE:
-//1. Select all text in this file (Ctrl + A) and copy it (Ctrl + C).
-//2. Open your empty Program.cs file, select all (Ctrl + A), and paste (Ctrl + V).
-//3. Uncomment the entire file in Visual Studio using: Ctrl + K, Ctrl + U.
-//4. Build and run your application.
+//QuantTick SDK - QUICK START TEMPLATE
 //============================================================================
 
 using Binance.Net.Interfaces;
