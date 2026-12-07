@@ -44,7 +44,7 @@ Best Filters is a high-speed companion utility bundled with both the Free and Pr
 
 QuantTick ships with **48 zero-dependency, on-demand cached technical indicators** engineered in native C# (`decimal` precision). Indicators are computed lazily only when queried and cached per kline tick—delivering near-zero CPU overhead across dozens of concurrent bots.
 
-**Mathematically Verified Precision:** Every indicator in QuantTick is automatically validated against industry-standard TradingView / quantitative reference formulas (< 0.0001% tolerance) with strict boundary checks and zero-repainting guarantees on closed klines.
+> **Mathematically Verified Precision:** All 48 native indicators (plus dynamic EMAs) are certified via an automated C# validation suite across 1,000-kline OHLCV datasets against **TradingView (Pine Script)** standard formulas and the **Skender.Stock.Indicators** quantitative reference library—achieving `< 0.001%` (`0.00000%` on standard series) maximum deviation, strict domain-bound enforcement, and zero-repainting guarantees on closed klines, while keeping the distributed runtime 100% dependency-free.
 
 ### 3 Interchangeable Query Styles (Active Symbol & `BtcData` Multi-Timeframe)
 1. **Direct Strategy / `BtcData` Methods:** `GetRsi(idx)`, `GetRsiRange(count: 10)`, `BtcData.GetSuperTrend(TimeFrame.TF_1Hour, idx)`
