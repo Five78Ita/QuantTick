@@ -399,6 +399,29 @@ namespace MyCustomBot
 
             if (IsTechniqueNowAvail(CustomTechniques.DemoTechniqueB))
             {
+                #region STREAMING ORDER BOOK EXAMPLES (20 LEVELS @ 500MS)
+                
+                var orderBook = GetOrderBook(); // Real-time 20-level snapshot updated every 500ms while streaming
+                if (orderBook.HasData)
+                {
+                    decimal bestBid = GetBestBid();                                               // Highest buyer price (level 0)
+                    decimal bestAsk = GetBestAsk();                                               // Lowest seller price (level 0)
+                    decimal spreadPct = GetSpreadPercent();                                       // Instant bid-ask spread (%) — useful to filter illiquid spikes
+                
+                    decimal imbalance = GetOrderBookImbalance(levels: 5);                         // Buy vs Sell pressure [-1..+1] (> 0.35m = strong buy pressure)
+                    decimal topBidLiquidity = GetBidVolume(levels: 10);                           // Total USDT volume across top 10 bid levels
+                    decimal topAskLiquidity = GetAskVolume(levels: 10);                           // Total USDT volume across top 10 ask levels
+                
+                    OrderBookLevel supportWall = GetBidWall(levels: 20);                          // Largest single USDT buy wall (.Price, .Quantity, .TotalUsdt)
+                    OrderBookLevel resistanceWall = GetAskWall(levels: 20);                       // Largest single USDT sell wall (.Price, .Quantity, .TotalUsdt)
+                
+                    IReadOnlyList<OrderBookLevel> bids = GetOrderBookBids();                      // Direct access to all 20 bid levels (sorted best-to-worst)
+                    IReadOnlyList<OrderBookLevel> asks = GetOrderBookAsks();                      // Direct access to all 20 ask levels (sorted best-to-worst)
+                
+                    decimal btcImbalance = BtcData.GetOrderBookImbalance(levels: 5);              // Bitcoin real-time order book metrics are also available
+                }
+                #endregion
+
                 // ----------------------------------------------------------------
                 // TIMEFRAME HANDLING & PARALLEL TIMEFRAME INSPECTION
                 // ----------------------------------------------------------------
