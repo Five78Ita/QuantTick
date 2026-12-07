@@ -90,7 +90,7 @@ Every streaming bot automatically maintains a lock-free, real-time **20-level Pa
 | Geometric Trend Slope Analytics (`Slope()` on Klines & EMAs) | Yes | Yes |
 | Crossover Detection & Angle Analytics (`CrossIndex()`) | Yes | Yes |
 | Emergency Global Kill Switch (`PanicClose`) | Yes | Yes |
-| Real-Time Market Data & 41 Native Indicators | Yes | Yes |
+| Real-Time Market Data & 48 Native Indicators | Yes | Yes |
 | Real-Time Streaming Order Book (20 Levels) | Pro / BTC | Yes |
 
 ## Quick Preview (Upcoming API)
