@@ -46,6 +46,20 @@ QuantTick ships with **48 zero-dependency, on-demand cached technical indicators
 
 > **Mathematically Verified Precision:** All 48 native indicators (plus dynamic EMAs) are certified via an automated C# validation suite across 1,000-kline OHLCV datasets against **TradingView (Pine Script)** standard formulas and the **Skender.Stock.Indicators** quantitative reference library—achieving `< 0.001%` (`0.00000%` on standard series) maximum deviation, strict domain-bound enforcement, and zero-repainting guarantees on closed klines, while keeping the distributed runtime 100% dependency-free.
 
+## Streaming Order Book (20 Levels @ 500ms)
+
+Every streaming bot automatically maintains a lock-free, real-time **20-level Partial Order Book snapshot** (`Bids` & `Asks`) pushed every **500ms** with **zero REST API weight overhead**—available for both the active strategy symbol and **`BtcData`**.
+
+| Method / Property | Description |
+| :--- | :--- |
+| `GetOrderBook()` | Returns the atomic `OrderBookSnapshot` (`.Bids`, `.Asks`, `.HasData`, `.UpdatedAtUtc`, `.MidPrice`). |
+| `GetOrderBookBids()` / `GetOrderBookAsks()` | Direct access to the 20 sorted `OrderBookLevel` entries (`.Price`, `.Quantity`, `.TotalUsdt`). |
+| `GetBestBid()` / `GetBestAsk()` | Top-of-book highest bid and lowest ask prices. |
+| `GetSpread()` / `GetSpreadPercent()` | Real-time bid-ask spread in quote currency and percentage (ideal for illiquidity filters). |
+| `GetOrderBookImbalance(levels = 5)` | Buy vs. sell pressure ratio in `[-1..+1]` (`> 0` bullish pressure, `< 0` bearish pressure). |
+| `GetBidVolume(levels = 10)` / `GetAskVolume(levels = 10)` | Cumulative USDT liquidity across the top $N$ bid/ask levels. |
+| `GetBidWall(levels = 20)` / `GetAskWall(levels = 20)` | Detects the single `OrderBookLevel` with the largest USDT liquidity wall. |
+
 ### 3 Interchangeable Query Styles (Active Symbol & `BtcData` Multi-Timeframe)
 1. **Direct Strategy / `BtcData` Methods:** `GetRsi(idx)`, `GetRsiRange(count: 10)`, `BtcData.GetSuperTrend(TimeFrame.TF_1Hour, idx)`
 2. **Fluent on a Single Kline:** `GetKline(idx).Rsi(14)`, `BtcData.GetKline(TimeFrame.TF_1Hour, idx).BollingerBands()`
@@ -76,7 +90,8 @@ QuantTick ships with **48 zero-dependency, on-demand cached technical indicators
 | Geometric Trend Slope Analytics (`Slope()` on Klines & EMAs) | Yes | Yes |
 | Crossover Detection & Angle Analytics (`CrossIndex()`) | Yes | Yes |
 | Emergency Global Kill Switch (`PanicClose`) | Yes | Yes |
-| Real-Time Market Data & 48 Native Indicators | Yes | Yes |
+| Real-Time Market Data & 41 Native Indicators | Yes | Yes |
+| Real-Time Streaming Order Book (20 Levels) | Pro / BTC | Yes |
 
 ## Quick Preview (Upcoming API)
 
