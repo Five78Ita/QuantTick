@@ -43,6 +43,7 @@ Best Filters is a high-speed companion utility bundled with both the Free and Pr
 ## Built-in Technical Indicators (48 Native Indicators)
 
 QuantTick ships with **48 zero-dependency, on-demand cached technical indicators** engineered in native C# (`decimal` precision). Indicators are computed lazily only when queried and cached per kline tick—delivering near-zero CPU overhead across dozens of concurrent bots.
+**Mathematically Verified Precision:** Every indicator in QuantTick is automatically validated against industry-standard TradingView / quantitative reference formulas (< 0.0001% tolerance) with strict boundary checks and zero-repainting guarantees on closed klines.
 
 ### 3 Interchangeable Query Styles (Active Symbol & `BtcData` Multi-Timeframe)
 1. **Direct Strategy / `BtcData` Methods:** `GetRsi(idx)`, `GetRsiRange(count: 10)`, `BtcData.GetSuperTrend(TimeFrame.TF_1Hour, idx)`
