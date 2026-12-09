@@ -47,9 +47,9 @@ QuantTick ships with **48 zero-dependency, on-demand cached technical indicators
 
 > **Mathematically Verified Precision:** All 48 native indicators (plus dynamic EMAs) are certified via an automated C# validation suite across 1,000-kline OHLCV datasets against **TradingView (Pine Script)** standard formulas and the **Skender.Stock.Indicators** quantitative reference library—achieving `< 0.001%` (`0.00000%` on standard series) maximum deviation, strict domain-bound enforcement, and zero-repainting guarantees on closed klines, while keeping the distributed runtime 100% dependency-free.
 
-## Streaming Order Book (20 Levels @ 500ms)
+## Streaming Order Book (20 Levels @ 1000ms or 100ms)
 
-Every streaming bot automatically maintains a lock-free, real-time **20-level Partial Order Book snapshot** (`Bids` & `Asks`) pushed every **500ms** with **zero REST API weight overhead**—available for both the active strategy symbol and **`BtcData`**.
+Every streaming bot automatically maintains a lock-free, real-time **20-level Partial Order Book snapshot** (`Bids` & `Asks`) pushed every **1000ms** (default value; adjustable to 100ms) with **zero REST API weight overhead**—available for both the active strategy symbol and **`BtcData`**.
 
 | Method / Property | Description |
 | :--- | :--- |
@@ -99,12 +99,6 @@ Every streaming bot automatically maintains a lock-free, real-time **20-level Pa
 ```csharp
 //============================================================================
 //QuantTick SDK - QUICK START TEMPLATE
-//============================================================================
-//HOW TO USE THIS TEMPLATE:
-//1. Select all text in this file (Ctrl + A) and copy it (Ctrl + C).
-//2. Open your empty Program.cs file, select all (Ctrl + A), and paste (Ctrl + V).
-//3. Uncomment the entire file in Visual Studio using: Ctrl + K, Ctrl + U.
-//4. Build and run your application.
 //============================================================================
 
 using Binance.Net.Interfaces;
