@@ -29,6 +29,7 @@ Best Filters is a high-speed companion utility bundled with both the Free and Pr
 - **Multi-Exchange Connectivity**: Real-time streams and Spot Market execution for Binance, Kraken, OKX, and Crypto.com.
 - **Geometric Trend & Crossover Analytics**: Zero-allocation extension methods returning real degrees—measure outlier-filtered trend angles (`Slope()` in `[-90°, +90°]`) and detect timeframe-validated crossovers with exact intersection angles (`CrossIndex(...)` in `[0°, 90°]`).
 - **Dynamic Live Order Adjustments**: Combine percentage-based (`IncrementTakeProfitAndStopLossPercent`) and fixed-price (`IncrementTakeProfitAndStopLossPrice`) TP/SL steps infinitely on open positions without cumulative rounding drift.
+- **Market & Limit Order Execution (`RequestBuyMarket` / `RequestBuyLimit`)**: Submit immediate Market entries or precision-rounded Limit orders with mandatory expiration timeouts, optional per-order position sizing (`size`), and automatic exchange filter/capability verification—cleaning up unfilled expired Limit orders safely without polluting trade reports.  
 
 ---
 
@@ -98,6 +99,12 @@ Every streaming bot automatically maintains a lock-free, real-time **20-level Pa
 ```csharp
 //============================================================================
 //QuantTick SDK - QUICK START TEMPLATE
+//============================================================================
+//HOW TO USE THIS TEMPLATE:
+//1. Select all text in this file (Ctrl + A) and copy it (Ctrl + C).
+//2. Open your empty Program.cs file, select all (Ctrl + A), and paste (Ctrl + V).
+//3. Uncomment the entire file in Visual Studio using: Ctrl + K, Ctrl + U.
+//4. Build and run your application.
 //============================================================================
 
 using Binance.Net.Interfaces;
@@ -372,33 +379,34 @@ namespace MyCustomBot
                 {
                     // Valid bullish crossover with a sharp angle (>= 25°) and upward trend confirmation:
                     var crossKline = GetKline(crossIndex);
-                    Buy(CustomTechniques.DemoTechniqueA);
+                    RequestBuyMarket(CustomTechniques.DemoTechniqueA);
                 }
             }
 
             if (IsTechniqueNowAvail(CustomTechniques.DemoTechniqueB))
             {
                 #region STREAMING ORDER BOOK EXAMPLES (20 LEVELS @ 500MS)
-                
+
                 var orderBook = GetOrderBook(); // Real-time 20-level snapshot updated every 500ms while streaming
                 if (orderBook.HasData)
                 {
                     decimal bestBid = GetBestBid();                                               // Highest buyer price (level 0)
                     decimal bestAsk = GetBestAsk();                                               // Lowest seller price (level 0)
                     decimal spreadPct = GetSpreadPercent();                                       // Instant bid-ask spread (%) — useful to filter illiquid spikes
-                
+
                     decimal imbalance = GetOrderBookImbalance(levels: 5);                         // Buy vs Sell pressure [-1..+1] (> 0.35m = strong buy pressure)
                     decimal topBidLiquidity = GetBidVolume(levels: 10);                           // Total USDT volume across top 10 bid levels
                     decimal topAskLiquidity = GetAskVolume(levels: 10);                           // Total USDT volume across top 10 ask levels
-                
+
                     OrderBookLevel supportWall = GetBidWall(levels: 20);                          // Largest single USDT buy wall (.Price, .Quantity, .TotalUsdt)
                     OrderBookLevel resistanceWall = GetAskWall(levels: 20);                       // Largest single USDT sell wall (.Price, .Quantity, .TotalUsdt)
-                
+
                     IReadOnlyList<OrderBookLevel> bids = GetOrderBookBids();                      // Direct access to all 20 bid levels (sorted best-to-worst)
                     IReadOnlyList<OrderBookLevel> asks = GetOrderBookAsks();                      // Direct access to all 20 ask levels (sorted best-to-worst)
-                
+
                     decimal btcImbalance = BtcData.GetOrderBookImbalance(levels: 5);              // Bitcoin real-time order book metrics are also available
                 }
+
                 #endregion
 
                 // ----------------------------------------------------------------
@@ -468,12 +476,17 @@ namespace MyCustomBot
                     // Configure Take Profit and Stop Loss (percentage or exact price mode):
                     SetTakeProfitAndStopLossPercent(takeProfitPercent: 2.0m, stopLossPercent: 1.0m);
 
-                    // Buy(...) returns an OrderDetails snapshot for immediate inspection or logging.
-                    // NOTE: Storing this in a local variable (e.g., 'openedOrder') is only valid
-                    // inside this Analyze() call. To read order data later in ManageOpenOrdersAsync(),
-                    // use the persistent 'CurrentOrder' property instead.
-                    OrderDetails openedOrder = Buy(
+                    // RequestBuyLimit(...) returns an OrderDetails snapshot for immediate inspection or logging.
+                    // Use it to buy only if price drops to limitPrice within timeoutSeconds.
+                    // NOTE: Storing this in a local variable (e.g., 'openedOrder') is only valid inside this Analyze() call.
+                    // To read order data later in ManageOpenOrdersAsync(), use the persistent 'CurrentOrder' property instead.
+                    decimal targetLimitPrice = Data.CurrentPrice.AddPercentage(-0.5m);
+
+                    OrderDetails openedOrder = RequestBuyLimit(
                         technique: CustomTechniques.DemoTechniqueB,
+                        limitPrice: targetLimitPrice,
+                        timeoutSeconds: 120,
+                        size: StandardSize,
                         note: $"Symbol: {Data.Symbol}. TF={activeTf} Body={bodyPct:F2}% BTC={btcPrice}",
                         serializeOnStrategyLog: true);
 
@@ -530,8 +543,7 @@ namespace MyCustomBot
             }
         }
     }
-}
-```
+}```
 
 ---
 
