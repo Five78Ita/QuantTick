@@ -85,8 +85,8 @@ Every streaming bot automatically maintains a lock-free, real-time **20-level Pa
 - **Zero External Telemetry:** QuantTick connects exclusively to the official exchange endpoints you configure (and `https://gumroad.com` solely for Pro license verification).
 
 ### Recommended Hardening for Live Trading
-1. **Disable Withdrawals:** Always disable withdrawal permissions when generating API keys on your exchange.
-2. **Enable IP Whitelisting:** Restrict each API key on your exchange account to the static public IP of your workstation or VPS.
+1. **Disable Withdrawals & Transfers:** Always disable Withdrawal & Transfers permissions when generating API keys on your exchange.
+2. **Enable IP Whitelisting:** Restrict when possible each API key on your exchange account to the static public IP of your workstation or VPS.
 3. **Optional Windows Firewall Lockdown (Open-Source PowerShell Script):** Because you compile your own executable in .NET 10, you can enforce OS-level network isolation so your bot binary can **only** communicate with official exchange endpoints and Gumroad, blocking any other outbound traffic (text at the end in Program.Example below).
 
 ## Editions
