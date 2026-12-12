@@ -78,6 +78,17 @@ Every streaming bot automatically maintains a lock-free, real-time **20-level Pa
 > - **Ichimoku Cloud:** `SenkouA` and `SenkouB` are aligned to the calculation kline index. To read the cloud plotted above the current price, query `idx - 26`.
 > - **ZigZag:** The active last pivot updates dynamically until price reverses by at least `deviationPercent`, while confirmed prior pivots remain fixed.
 
+## Security & Zero-Trust Network Isolation
+
+**QuantTick** is built with a strict local-first security model:
+- **Local DPAPI Encryption:** All API keys, secrets, and passphrases are encrypted at rest using **Windows Data Protection API (DPAPI)** (`CurrentUser` scope) and never leave your machine.
+- **Zero External Telemetry:** QuantTick connects exclusively to the official exchange endpoints you configure (and `https://gumroad.com` solely for Pro license verification).
+
+### Recommended Hardening for Live Trading
+1. **Disable Withdrawals:** Always disable withdrawal permissions when generating API keys on your exchange.
+2. **Enable IP Whitelisting:** Restrict each API key on your exchange account to the static public IP of your workstation or VPS.
+3. **Optional Windows Firewall Lockdown (Open-Source PowerShell Script):** Because you compile your own executable in .NET 10, you can enforce OS-level network isolation so your bot binary can **only** communicate with official exchange endpoints and Gumroad, blocking any other outbound traffic:
+
 ## Editions
 
 | Feature | Free Edition | Pro Edition |
