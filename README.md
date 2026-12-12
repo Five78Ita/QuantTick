@@ -87,7 +87,7 @@ Every streaming bot automatically maintains a lock-free, real-time **20-level Pa
 ### Recommended Hardening for Live Trading
 1. **Disable Withdrawals:** Always disable withdrawal permissions when generating API keys on your exchange.
 2. **Enable IP Whitelisting:** Restrict each API key on your exchange account to the static public IP of your workstation or VPS.
-3. **Optional Windows Firewall Lockdown (Open-Source PowerShell Script):** Because you compile your own executable in .NET 10, you can enforce OS-level network isolation so your bot binary can **only** communicate with official exchange endpoints and Gumroad, blocking any other outbound traffic:
+3. **Optional Windows Firewall Lockdown (Open-Source PowerShell Script):** Because you compile your own executable in .NET 10, you can enforce OS-level network isolation so your bot binary can **only** communicate with official exchange endpoints and Gumroad, blocking any other outbound traffic (text at the end in Program.Example below).
 
 ## Editions
 
@@ -400,11 +400,11 @@ namespace MyCustomBot
                     decimal spreadPct = GetSpreadPercent();                                       // Instant bid-ask spread (%) — useful to filter illiquid spikes
 
                     decimal imbalance = GetOrderBookImbalance(levels: 5);                         // Buy vs Sell pressure [-1..+1] (> 0.35m = strong buy pressure)
-                    decimal topBidLiquidity = GetBidVolume(levels: 10);                           // Total USDT volume across top 10 bid levels
-                    decimal topAskLiquidity = GetAskVolume(levels: 10);                           // Total USDT volume across top 10 ask levels
+                    decimal topBidLiquidity = GetBidVolume(levels: 10);                           // Total USD volume across top 10 bid levels
+                    decimal topAskLiquidity = GetAskVolume(levels: 10);                           // Total USD volume across top 10 ask levels
 
-                    OrderBookLevel supportWall = GetBidWall(levels: 20);                          // Largest single USDT buy wall (.Price, .Quantity, .TotalUsdt)
-                    OrderBookLevel resistanceWall = GetAskWall(levels: 20);                       // Largest single USDT sell wall (.Price, .Quantity, .TotalUsdt)
+                    OrderBookLevel supportWall = GetBidWall(levels: 20);                          // Largest single USD buy wall (.Price, .Quantity, .TotalUsd)
+                    OrderBookLevel resistanceWall = GetAskWall(levels: 20);                       // Largest single USD sell wall (.Price, .Quantity, .TotalUsd)
 
                     IReadOnlyList<OrderBookLevel> bids = GetOrderBookBids();                      // Direct access to all 20 bid levels (sorted best-to-worst)
                     IReadOnlyList<OrderBookLevel> asks = GetOrderBookAsks();                      // Direct access to all 20 ask levels (sorted best-to-worst)
@@ -464,7 +464,7 @@ namespace MyCustomBot
                 // ----------------------------------------------------------------
                 // REAL-TIME BTC MARKET CORRELATION ('BtcData')
                 // ----------------------------------------------------------------
-                // 'BtcData' gives live read-only access to BTCUSDT across all timeframes and EMAs:
+                // 'BtcData' gives live read-only access to BTCUSD across all timeframes and EMAs:
                 decimal btcPrice = BtcData.CurrentPrice;
                 int btcLastIndex = BtcData.GetKlinesIndexMax(TimeFrame.TF_15Mins);
                 IBinanceKline btcLastClosed = BtcData.GetKline(TimeFrame.TF_15Mins, btcLastIndex - 1);
@@ -548,7 +548,58 @@ namespace MyCustomBot
             }
         }
     }
-}```
+}
+// ====================================================================================
+// OPTIONAL API SECURITY - ZERO-TRUST NETWORK LOCKDOWN (WINDOWS FIREWALL)
+// ====================================================================================
+// QuantTick encrypts API keys locally using Windows DPAPI (CurrentUser scope)
+// and never transmits credentials to external servers.
+//
+// For maximum security in live trading, we strongly recommend:
+// 1. Disabling "Withdrawals" permissions on all Exchange API keys.
+//
+// 2. If available enabling IP Whitelisting on your Exchange account for your PC/VPS IP.
+//
+// 3. (Optional) Restricting your compiled executable (e.g., MyCustomBot.exe)
+//    via Windows Defender Firewall so it can ONLY communicate with official
+//    exchange endpoints. Save and run the open-source PowerShell snippet below
+//    as Administrator:
+//
+//    $ExePath = "C:\Path\To\Your\bin\Release\net10.0-windows\MyCustomBot.exe"
+//        $Domains = @(
+//        # Binance (Spot REST & WebSocket Streams)
+//        "api.binance.com", "api1.binance.com", "api2.binance.com", "api3.binance.com", "stream.binance.com",
+//        # Kraken (Spot REST & WebSocket Streams)
+//        "api.kraken.com", "ws.kraken.com",
+//        # OKX (Global, Europe/EEA, US & WebSocket Streams)
+//        "www.okx.com", "ws.okx.com", "eea.okx.com", "wseea.okx.com", "us.okx.com", "wsus.okx.com",
+//        # Crypto.com (Exchange REST, WebSocket & UAT Sandbox)
+//        "api.crypto.com", "stream.crypto.com", "uat-api.3ona.co", "uat-stream.3ona.co",
+//        # Nexo Pro (Spot REST)
+//        "pro-api.nexo.io",
+//        # Gumroad (Pro Edition License Verification)
+//        "api.gumroad.com"
+//    )
+//    )
+//
+//    $IPs = $Domains | ForEach-Object {
+//        (Resolve-DnsName $_ -Type A -ErrorAction SilentlyContinue).IPAddress
+//    } | Select-Object -Unique
+//    New-NetFirewallRule -DisplayName "QuantTick Bot - Allow Exchanges" `
+//        -Direction Outbound -Program $ExePath -RemoteAddress $IPs -Action Allow
+//    New-NetFirewallRule -DisplayName "QuantTick Bot - Block All Other Outbound" `
+//        -Direction Outbound -Program $ExePath -Action Block
+//
+//
+//    EXTRAS
+//
+//    Tip: Schedule this .ps1 script to run daily (with highest privileges) via Windows Task Scheduler
+//    to keep cloud exchange IPs automatically refreshed. Just add this single line right before
+//    New-NetFirewallRule in the script above so old rules are cleaned up before recreating them:
+//
+//    Remove-NetFirewallRule -DisplayName "QuantTick Bot - Allow Exchanges", "QuantTick Bot - Block All Other Outbound" -ErrorAction SilentlyContinue
+//
+// ====================================================================================
 
 ---
 
