@@ -54,12 +54,12 @@ Every streaming bot automatically maintains a lock-free, real-time **20-level Pa
 | Method / Property | Description |
 | :--- | :--- |
 | `GetOrderBook()` | Returns the atomic `OrderBookSnapshot` (`.Bids`, `.Asks`, `.HasData`, `.UpdatedAtUtc`, `.MidPrice`). |
-| `GetOrderBookBids()` / `GetOrderBookAsks()` | Direct access to the 20 sorted `OrderBookLevel` entries (`.Price`, `.Quantity`, `.TotalUsdt`). |
+| `GetOrderBookBids()` / `GetOrderBookAsks()` | Direct access to the 20 sorted `OrderBookLevel` entries (`.Price`, `.Quantity`, `.TotalUsd`). |
 | `GetBestBid()` / `GetBestAsk()` | Top-of-book highest bid and lowest ask prices. |
 | `GetSpread()` / `GetSpreadPercent()` | Real-time bid-ask spread in quote currency and percentage (ideal for illiquidity filters). |
 | `GetOrderBookImbalance(levels = 5)` | Buy vs. sell pressure ratio in `[-1..+1]` (`> 0` bullish pressure, `< 0` bearish pressure). |
-| `GetBidVolume(levels = 10)` / `GetAskVolume(levels = 10)` | Cumulative USDT liquidity across the top $N$ bid/ask levels. |
-| `GetBidWall(levels = 20)` / `GetAskWall(levels = 20)` | Detects the single `OrderBookLevel` with the largest USDT liquidity wall. |
+| `GetBidVolume(levels = 10)` / `GetAskVolume(levels = 10)` | Cumulative USD liquidity across the top $N$ bid/ask levels. |
+| `GetBidWall(levels = 20)` / `GetAskWall(levels = 20)` | Detects the single `OrderBookLevel` with the largest USD liquidity wall. |
 
 ### 3 Interchangeable Query Styles (Active Symbol & `BtcData` Multi-Timeframe)
 1. **Direct Strategy / `BtcData` Methods:** `GetRsi(idx)`, `GetRsiRange(count: 10)`, `BtcData.GetSuperTrend(TimeFrame.TF_1Hour, idx)`
@@ -159,15 +159,15 @@ namespace MyCustomBot
         // ====================================================================
         // A. OPTIONAL - CUSTOM SYMBOL SCORE (RAW <-> STREAMING FILTER)
         // ====================================================================
-        // Executed when "Custom Symbol Avarage" is enabled in the UI parameters.
+        // Executed when "Custom Symbol Average" is enabled in the UI parameters.
         // Default active timeframe here is TimeFrame.TF_1Hour (can inspect parallel timeframes via optional parameter).
         // Determines whether the symbol can remain in streaming mode
-        public override decimal CalculateSymbolAvarage()
+        public override decimal CalculateSymbolAverage()
         {
-            // Read-only access to symbol name, current price, avarage and daily percentage:
+            // Read-only access to symbol name, current price, average and daily percentage:
             string symbolName = Data.Symbol;
             decimal lastPrice = Data.CurrentPrice;
-            decimal symbolAvg = Data.Avarage;
+            decimal symbolAvg = Data.Average;
             decimal daylyPercentage = Data.Daily;
 
             // Retrieve the last 20 closed 1-hour klines (set includeOpenKline: true to include the live bar):
@@ -185,12 +185,12 @@ namespace MyCustomBot
             //                                                                                 //
             /////////////////////////////////////////////////////////////////////////////////////
 
-            decimal avarage = 1.2m; //Just an example
+            decimal average = 1.2m; //Just an example
 
             // Return a numeric score (min 0.5m, max 2.5m) evaluated against the global threshold
             // to route the coin into real-time Streaming (when met) or Row mode.
 
-            return avarage;
+            return average;
         }
 
         // ====================================================================
@@ -211,7 +211,7 @@ namespace MyCustomBot
         {
             #region TECHNICAL INDICATORS EXAMPLES (48 NATIVES + RANGE, SLOPE & CROSSOVER)
 
-            int idx = GetKlinesIndexMax() - 2; // Last closed kline (use GetKlinesMax() - 1 for the current open kline)
+            int idx = GetKlinesIndexMax() - 2; // Last closed kline (use GetKlinesIndexMax() - 1 for the current open kline)
             if (idx >= 0)
             {
                 var priceRange = GetKlinesRange(10, 10); // Base klines close series for crossover & slope checks
@@ -392,7 +392,7 @@ namespace MyCustomBot
             {
                 #region STREAMING ORDER BOOK EXAMPLES (20 LEVELS @ 500MS)
 
-                var orderBook = GetOrderBook(); // Real-time 20-level snapshot updated every 500ms while streaming
+                var orderBook = GetOrderBook(); // Real-time 20-level snapshot updated every 1000ms or 100ms while streaming
                 if (orderBook.HasData)
                 {
                     decimal bestBid = GetBestBid();                                               // Highest buyer price (level 0)
@@ -470,8 +470,6 @@ namespace MyCustomBot
                 IBinanceKline btcLastClosed = BtcData.GetKline(TimeFrame.TF_15Mins, btcLastIndex - 1);
                 bool isBtcBullish = btcLastClosed.IsGreen() && btcLastClosed.Ema(EmaPeriod.Ema20) > 0m;
 
-                GetEma(EmaPeriod.Ema10,10);
-
                 // ----------------------------------------------------------------
                 // ORDER EXECUTION & RETURNED OrderDetails SNAPSHOT
                 // ----------------------------------------------------------------
@@ -505,7 +503,7 @@ namespace MyCustomBot
             }
         }
         // ====================================================================
-        // C. OPTIONAL - LIVE OPEN ORDER MANAGEMENT
+        // D. OPTIONAL - LIVE OPEN ORDER MANAGEMENT
         // ====================================================================
         // Executed every 500 ms while an order is open AND "Custom Order Management" is enabled.
         public override async Task ManageOpenOrdersAsync()
@@ -556,7 +554,7 @@ namespace MyCustomBot
 // and never transmits credentials to external servers.
 //
 // For maximum security in live trading, we strongly recommend:
-// 1. Disabling "Withdrawals" permissions on all Exchange API keys.
+// 1. Disabling "Withdrawals & Transfers" permissions on all Exchange API keys.
 //
 // 2. If available enabling IP Whitelisting on your Exchange account for your PC/VPS IP.
 //
@@ -580,7 +578,6 @@ namespace MyCustomBot
 //        # Gumroad (Pro Edition License Verification)
 //        "api.gumroad.com"
 //    )
-//    )
 //
 //    $IPs = $Domains | ForEach-Object {
 //        (Resolve-DnsName $_ -Type A -ErrorAction SilentlyContinue).IPAddress
@@ -600,7 +597,6 @@ namespace MyCustomBot
 //    Remove-NetFirewallRule -DisplayName "QuantTick Bot - Allow Exchanges", "QuantTick Bot - Block All Other Outbound" -ErrorAction SilentlyContinue
 //
 // ====================================================================================
-
 ---
 
 *Copyright © 2026 Fabio Gordiano. All rights reserved.*
