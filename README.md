@@ -25,7 +25,7 @@ Best Filters is a high-speed companion utility bundled with both the Free and Pr
 
 - **Zero-Friction Architecture**: Inherit from `TradingStrategy` and implement core override methods (`CalculateSymbolAvarage`, `Analyze`, and `ManageOpenOrdersAsync`).
 - **Null-Safe by Design & Fluent Syntax**: Out-of-range Kline queries return `EmptyKline` safely; chain indicators fluently (e.g., `GetKline(index).Ema(EmaPeriod.Ema60)`).
-- **100% AI-Friendly Strategy Architecture**: Designed from the ground up so LLMs (ChatGPT, Claude, Gemini) can generate valid, compile-ready C# strategies on the first try—thanks to self-contained `TradingStrategy` overrides, sensible default parameters on all 48 indicators, zero boilerplate, and null-safe `EmptyKline` / `IndicatorSeries` returns.
+- **100% AI-Friendly Strategy Architecture**: Designed from the ground up so LLMs (ChatGPT, Claude, Gemini) can generate valid, compile-ready C# strategies on the first try—thanks to self-contained `TradingStrategy` overrides, sensible default parameters on all 100 indicators, zero boilerplate, and null-safe `EmptyKline` / `IndicatorSeries` returns.
 - **Multi-Exchange Connectivity**: Real-time streams and Spot Market execution for Binance, Kraken, OKX, and Crypto.com.
 - **Geometric Trend & Crossover Analytics**: Zero-allocation extension methods returning real degrees—measure outlier-filtered trend angles (`Slope()` in `[-90°, +90°]`) and detect timeframe-validated crossovers with exact intersection angles (`CrossIndex(...)` in `[0°, 90°]`).
 - **Dynamic Live Order Adjustments**: Combine percentage-based (`IncrementTakeProfitAndStopLossPercent`) and fixed-price (`IncrementTakeProfitAndStopLossPrice`) TP/SL steps infinitely on open positions without cumulative rounding drift.
@@ -662,6 +662,6 @@ namespace MyCustomBot
 //    Remove-NetFirewallRule -DisplayName "QuantTick Bot - Allow Exchanges", "QuantTick Bot - Block All Other Outbound" -ErrorAction SilentlyContinue
 //
 // ====================================================================================
----
+```
 
 *Copyright © 2026 Fabio Gordiano. All rights reserved.*
