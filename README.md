@@ -97,7 +97,6 @@ Every streaming bot automatically maintains a lock-free, real-time **20-level Pa
 | Feature | Free Edition | Pro Edition |
 | :--- | :---: | :---: |
 | Built-in WinForms UI & Live Charts | Yes | Yes |
-| Real-Time Market Data & Indicators | Yes | Yes |
 | Custom C# Strategy Development & Debug | Yes | Yes |
 | Paper Trading / Simulation | Yes | Yes |
 | Live Order Execution (`Buy` / `Sell`) | — | Yes |
@@ -105,8 +104,10 @@ Every streaming bot automatically maintains a lock-free, real-time **20-level Pa
 | Geometric Trend Slope Analytics (`Slope()` on Klines & EMAs) | Yes | Yes |
 | Crossover Detection & Angle Analytics (`CrossIndex()`) | Yes | Yes |
 | Emergency Global Kill Switch (`PanicClose`) | Yes | Yes |
-| Real-Time Market Data & 48 Native Indicators | Yes | Yes |
-| Real-Time Streaming Order Book (20 Levels) | Pro / BTC | Yes |
+| 100 Native Technical Indicators | Yes | Yes |
+| Real-Time WebSocket Streaming (Klines & 20-Level Order Book) | BTC Only | All Coins |
+
+> **Free vs. Pro Market Data Feed:** In the **Free Edition**, live real-time WebSocket streaming (klines and 20-level Order Book) is active exclusively for **BTC**, while all other symbols run on a **simulated 1-minute kline feed with a 24-hour delay**—ideal for strategy prototyping, backtesting, and paper simulation. Upgrading to the **Pro Edition** unlocks full real-time WebSocket streaming, live Order Book depth, and live order execution across all supported symbols and Exchanges.
 
 ## Quick Preview (Upcoming API)
 
@@ -212,145 +213,206 @@ namespace MyCustomBot
         // Executed on each market update for the active symbol and timeframe.
         public override void Analyze()
         {
-            #region TECHNICAL INDICATORS EXAMPLES (48 NATIVES + RANGE, SLOPE & CROSSOVER)
+            #region TECHNICAL INDICATORS EXAMPLES (100 NATIVES + RANGE, SLOPE & CROSSOVER)
 
-            int idx = GetKlinesIndexMax() - 2; // Last closed kline (use GetKlinesIndexMax() - 1 for the current open kline)
+            int idx = GetKlinesIndexMax() - 2;                             // Last closed kline (use GetKlinesIndexMax() - 1 for the current open kline)
             if (idx >= 0)
             {
-                var priceRange = GetKlinesRange(10, 10); // Base klines close series for crossover & slope checks
+                var priceRange = GetKlinesRange(10, 10);                   // Base klines close series for crossover & slope checks
 
-                // --- 1. TREND & MOVING AVERAGES (Continuous series for Slope & CrossIndex) ---
-                var emaRange = GetEmaRange(EmaPeriod.Ema14, count: 10);                           // 1. EMA series (requires period enabled in ActiveEmas)
-                var smaRange = GetSmaRange(count: 10, period: 20);                                // 2. Simple Moving Average series
-                var wmaRange = GetWmaRange(count: 10, period: 20);                                // 3. Weighted Moving Average series
-                var hmaRange = GetHmaRange(count: 10, period: 20);                                // 4. Hull Moving Average series (low lag)
-                var demaRange = GetDemaRange(count: 10, period: 20);                              // 5. Double Exponential Moving Average series
-                var temaRange = GetTemaRange(count: 10, period: 20);                              // 6. Triple Exponential Moving Average series
-                var kamaRange = GetKamaRange(count: 10, period: 10, fastPeriod: 2, slowPeriod: 30); // 7. Kaufman Adaptive Moving Average series
-                var vwmaRange = GetVwmaRange(count: 10, period: 20);                              // 8. Volume Weighted Moving Average series
-                var linRegRange = GetLinearRegressionRange(count: 10, period: 14);                // 9. Linear Regression series (also GetLinearRegression(idx).Slope)
+                                                                           // --- 1. TREND & MOVING AVERAGES (Continuous series for Slope & CrossIndex) ---
 
-                decimal hmaAngle = hmaRange.Slope();                                              // Trend angle in degrees [-90°, +90°]
-                int maCrossIdx = temaRange.CrossIndex(smaRange, out decimal maCrossAngle, CrossDirection.Above); // Bullish crossover index & angle
+                var emaRange = GetEmaRange(EmaPeriod.Ema14, count: 10);                                                               // 1. EMA series (requires period enabled in ActiveEmas)
+                var smaRange = GetSmaRange(count: 10, period: 20);                                                                    // 2. Simple Moving Average series
+                var wmaRange = GetWmaRange(count: 10, period: 20);                                                                    // 3. Weighted Moving Average series
+                var hmaRange = GetHmaRange(count: 10, period: 20);                                                                    // 4. Hull Moving Average series (low lag)
+                var demaRange = GetDemaRange(count: 10, period: 20);                                                                  // 5. Double Exponential Moving Average series
+                var temaRange = GetTemaRange(count: 10, period: 20);                                                                  // 6. Triple Exponential Moving Average series
+                var kamaRange = GetKamaRange(count: 10, period: 10, fastPeriod: 2, slowPeriod: 30);                                   // 7. Kaufman Adaptive Moving Average series
+                var vwmaRange = GetVwmaRange(count: 10, period: 20);                                                                  // 8. Volume Weighted Moving Average series
+                var linRegRange = GetLinearRegressionRange(count: 10, period: 14);                                                    // 9. Linear Regression series (also GetLinearRegression(idx).Slope)
 
-                // --- 2. DIRECTIONAL TREND & STRUCTURE ---
-                var superTrend = GetSuperTrend(idx, atrPeriod: 10, multiplier: 3m);               // 10. SuperTrend point value (.Value, .Direction, .IsBullish)
+                decimal hmaAngle = hmaRange.Slope();                                                                                  // Trend angle in degrees [-90°, +90°]
+                int maCrossIdx = temaRange.CrossIndex(smaRange, out decimal maCrossAngle, CrossDirection.Above);                      // Bullish crossover index & angle
+
+                                                                           // --- 2. DIRECTIONAL TREND & STRUCTURE ---
+                var superTrend = GetSuperTrend(idx, atrPeriod: 10, multiplier: 3m);                                                   // 10. SuperTrend point value (.Value, .Direction, .IsBullish)
                 var superTrendRange = GetSuperTrendRange(count: 10, atrPeriod: 10, multiplier: 3m);
-                int stFlipIdx = priceRange.CrossIndex(superTrendRange, out decimal stCrossAngle, CrossDirection.Above); // Price crossing above SuperTrend
+                int stFlipIdx = priceRange.CrossIndex(superTrendRange, out decimal stCrossAngle, CrossDirection.Above);               // Price crossing above SuperTrend
 
-                var adx = GetAdx(idx, period: 14);                                                // 11. ADX point value (.Adx, .PlusDi, .MinusDi)
+                var adx = GetAdx(idx, period: 14);                                                                                    // 11. ADX point value (.Adx, .PlusDi, .MinusDi)
                 var plusDiRange = GetPlusDiRange(count: 10, period: 14);
                 var minusDiRange = GetMinusDiRange(count: 10, period: 14);
-                int diCrossIdx = plusDiRange.CrossIndex(minusDiRange, out decimal diCrossAngle, CrossDirection.Above); // +DI crossing above -DI
+                int diCrossIdx = plusDiRange.CrossIndex(minusDiRange, out decimal diCrossAngle, CrossDirection.Above);                // +DI crossing above -DI
 
-                // 12. Ichimoku Cloud (.Tenkan, .Kijun, .SenkouA, .SenkouB, .Chikou).
-                // NOTE: SenkouA/B are aligned to the calculation kline; for the cloud plotted above current price, read idx - 26.
+                                                                                                                                      // 12. Ichimoku Cloud (.Tenkan, .Kijun, .SenkouA, .SenkouB, .Chikou).
+                                                                                                                                      // NOTE: SenkouA/B are aligned to the calculation kline; for the cloud plotted above current price, read idx - 26.
                 var ichimoku = GetIchimoku(idx, tenkanPeriod: 9, kijunPeriod: 26, senkouBPeriod: 52);
                 var tenkanRange = GetIchimokuTenkanRange(count: 10);
                 var kijunRange = GetIchimokuKijunRange(count: 10);
-                int tkCrossIdx = tenkanRange.CrossIndex(kijunRange, out decimal tkCrossAngle, CrossDirection.Above); // Bullish TK Cross
+                int tkCrossIdx = tenkanRange.CrossIndex(kijunRange, out decimal tkCrossAngle, CrossDirection.Above);                  // Bullish TK Cross
 
-                var psar = GetParabolicSar(idx, step: 0.02m, maxStep: 0.2m);                      // 13. Parabolic SAR point value (.Value, .Direction, .IsBullish)
+                var psar = GetParabolicSar(idx, step: 0.02m, maxStep: 0.2m);                                                          // 13. Parabolic SAR point value (.Value, .Direction, .IsBullish)
                 var psarRange = GetParabolicSarRange(count: 10);
 
-                var aroon = GetAroon(idx, period: 14);                                            // 14. Aroon point value (.Up, .Down, .Oscillator)
+                var aroon = GetAroon(idx, period: 14);                                                                                // 14. Aroon point value (.Up, .Down, .Oscillator)
                 var aroonUpRange = GetAroonUpRange(count: 10, period: 14);
                 var aroonDownRange = GetAroonDownRange(count: 10, period: 14);
                 int aroonCrossIdx = aroonUpRange.CrossIndex(aroonDownRange, out decimal aroonCrossAngle, CrossDirection.Above);
 
-                // --- 3. MOMENTUM & OSCILLATORS ---
-                var rsiRange = GetRsiRange(count: 10, period: 14);                                // 15. Relative Strength Index series (0..100)
-                decimal rsiSlope = rsiRange.Slope();                                              // RSI momentum angle in degrees
+                                                                           // --- 3. MOMENTUM & OSCILLATORS ---
+                var rsiRange = GetRsiRange(count: 10, period: 14);                                                                    // 15. Relative Strength Index series (0..100)
+                decimal rsiSlope = rsiRange.Slope();                                                                                  // RSI momentum angle in degrees
 
-                var stoch = GetStochastic(idx, kPeriod: 14, smoothK: 3, dPeriod: 3);              // 16. Stochastic point value (.K, .D)
+                var stoch = GetStochastic(idx, kPeriod: 14, smoothK: 3, dPeriod: 3);                                                  // 16. Stochastic point value (.K, .D)
                 var stochKRange = GetStochKRange(count: 10);
                 var stochDRange = GetStochDRange(count: 10);
                 int stochCrossIdx = stochKRange.CrossIndex(stochDRange, out decimal stochCrossAngle, CrossDirection.Above);
 
-                var stochRsi = GetStochRsi(idx, rsiPeriod: 14, stochPeriod: 14, smoothK: 3, smoothD: 3); // 17. Stochastic RSI point value (.K, .D)
+                var stochRsi = GetStochRsi(idx, rsiPeriod: 14, stochPeriod: 14, smoothK: 3, smoothD: 3);                              // 17. Stochastic RSI point value (.K, .D)
                 var stochRsiKRange = GetStochRsiKRange(count: 10);
                 var stochRsiDRange = GetStochRsiDRange(count: 10);
                 int stochRsiCrossIdx = stochRsiKRange.CrossIndex(stochRsiDRange, out decimal sRsiAngle, CrossDirection.Above);
 
-                var macd = GetMacd(idx, fastPeriod: 12, slowPeriod: 26, signalPeriod: 9);         // 18. MACD point value (.Macd, .Signal, .Histogram)
+                var macd = GetMacd(idx, fastPeriod: 12, slowPeriod: 26, signalPeriod: 9);                                             // 18. MACD point value (.Macd, .Signal, .Histogram)
                 var macdLineRange = GetMacdLineRange(count: 10);
                 var macdSignalRange = GetMacdSignalRange(count: 10);
                 var macdHistRange = GetMacdHistogramRange(count: 10);
                 int macdCrossIdx = macdLineRange.CrossIndex(macdSignalRange, out decimal macdCrossAngle, CrossDirection.Above);
 
-                var cciRange = GetCciRange(count: 10, period: 20);                                // 19. Commodity Channel Index series
-                var willRRange = GetWilliamsRRange(count: 10, period: 14);                        // 20. Williams %R series (-100..0)
-                var rocRange = GetRocRange(count: 10, period: 12);                                // 21. Rate of Change series (%)
-                var mfiRange = GetMfiRange(count: 10, period: 14);                                // 22. Money Flow Index series (0..100)
-                var uoRange = GetUltimateOscillatorRange(count: 10, period1: 7, period2: 14, period3: 28); // 23. Ultimate Oscillator series (0..100)
-                var aoRange = GetAwesomeOscillatorRange(count: 10);                               // 24. Awesome Oscillator series
+                var cciRange = GetCciRange(count: 10, period: 20);                                                                    // 19. Commodity Channel Index series
+                var willRRange = GetWilliamsRRange(count: 10, period: 14);                                                            // 20. Williams %R series (-100..0)
+                var rocRange = GetRocRange(count: 10, period: 12);                                                                    // 21. Rate of Change series (%)
+                var mfiRange = GetMfiRange(count: 10, period: 14);                                                                    // 22. Money Flow Index series (0..100)
+                var uoRange = GetUltimateOscillatorRange(count: 10, period1: 7, period2: 14, period3: 28);                            // 23. Ultimate Oscillator series (0..100)
+                var aoRange = GetAwesomeOscillatorRange(count: 10);                                                                   // 24. Awesome Oscillator series
 
-                var trix = GetTrix(idx, period: 15, signalPeriod: 9);                             // 25. TRIX point value (.Trix, .Signal)
+                var trix = GetTrix(idx, period: 15, signalPeriod: 9);                                                                 // 25. TRIX point value (.Trix, .Signal)
                 var trixRange = GetTrixRange(count: 10);
                 var trixSignalRange = GetTrixSignalRange(count: 10);
                 int trixCrossIdx = trixRange.CrossIndex(trixSignalRange, out decimal trixCrossAngle, CrossDirection.Above);
 
-                var tsi = GetTsi(idx, longPeriod: 25, shortPeriod: 13, signalPeriod: 13);         // 26. True Strength Index point value (.Tsi, .Signal)
+                var tsi = GetTsi(idx, longPeriod: 25, shortPeriod: 13, signalPeriod: 13);                                             // 26. True Strength Index point value (.Tsi, .Signal)
                 var tsiRange = GetTsiRange(count: 10);
                 var tsiSignalRange = GetTsiSignalRange(count: 10);
                 int tsiCrossIdx = tsiRange.CrossIndex(tsiSignalRange, out decimal tsiCrossAngle, CrossDirection.Above);
 
-                // --- 4. VOLATILITY, BANDS & TRAILING STOPS ---
-                decimal stdDev = GetStdDev(idx, period: 20);                                      // 27. Standard Deviation point value
-                decimal tr = GetTrueRange(idx);                                                   // 28. Single-kline True Range
-                decimal atr = GetAtr(idx, period: 14);                                            // 29. Average True Range point value
-                decimal natr = GetNatr(idx, period: 14);                                          // 30. Normalized ATR (% of close price - threshold check)
+                                                                           // --- 4. VOLATILITY, BANDS & TRAILING STOPS ---
+                decimal stdDev = GetStdDev(idx, period: 20);                                                                          // 27. Standard Deviation point value
+                decimal tr = GetTrueRange(idx);                                                                                       // 28. Single-kline True Range
+                decimal atr = GetAtr(idx, period: 14);                                                                                // 29. Average True Range point value
+                decimal natr = GetNatr(idx, period: 14);                                                                              // 30. Normalized ATR (% of close price - threshold check)
 
-                var bb = GetBollingerBands(idx, period: 20, stdDevMultiplier: 2m);                // 31. Bollinger Bands (.Upper, .Middle, .Lower, .Bandwidth, .PercentB)
+                var bb = GetBollingerBands(idx, period: 20, stdDevMultiplier: 2m);                                                    // 31. Bollinger Bands (.Upper, .Middle, .Lower, .Bandwidth, .PercentB)
                 var bbUpperRange = GetBollingerUpperRange(count: 10);
                 var bbLowerRange = GetBollingerLowerRange(count: 10);
                 int bbBreakoutIdx = priceRange.CrossIndex(bbUpperRange, out decimal bbAngle, CrossDirection.Above);
 
-                var kc = GetKeltnerChannels(idx, emaPeriod: 20, atrPeriod: 10, atrMultiplier: 1.5m); // 32. Keltner Channels (.Upper, .Middle, .Lower)
+                var kc = GetKeltnerChannels(idx, emaPeriod: 20, atrPeriod: 10, atrMultiplier: 1.5m);                                  // 32. Keltner Channels (.Upper, .Middle, .Lower)
                 var kcUpperRange = GetKeltnerUpperRange(count: 10);
                 var kcLowerRange = GetKeltnerLowerRange(count: 10);
 
-                var dc = GetDonchianChannels(idx, period: 20);                                    // 33. Donchian Channels (.Upper, .Middle, .Lower)
+                var dc = GetDonchianChannels(idx, period: 20);                                                                        // 33. Donchian Channels (.Upper, .Middle, .Lower)
                 var dcUpperRange = GetDonchianUpperRange(count: 10);
                 var dcLowerRange = GetDonchianLowerRange(count: 10);
 
-                var squeeze = GetTtmSqueeze(idx);                                                 // 34. TTM Squeeze state (.IsSqueezeOn, .Momentum)
-                var squeezeMomRange = GetSqueezeMomentumRange(count: 10);                         // Continuous Squeeze momentum histogram series
+                var squeeze = GetTtmSqueeze(idx);                                                                                     // 34. TTM Squeeze state (.IsSqueezeOn, .Momentum)
+                var squeezeMomRange = GetSqueezeMomentumRange(count: 10);                                                             // Continuous Squeeze momentum histogram series
                 decimal squeezeSlope = squeezeMomRange.Slope();
 
-                var chandelier = GetChandelierExit(idx, period: 22, multiplier: 3m);              // 35. Chandelier Exit dynamic stops (.LongStop, .ShortStop)
-                decimal massIdx = GetMassIndex(idx, emaPeriod: 9, sumPeriod: 25);                 // 36. Mass Index threshold check (reversal bulge ~27)
+                var chandelier = GetChandelierExit(idx, period: 22, multiplier: 3m);                                                  // 35. Chandelier Exit dynamic stops (.LongStop, .ShortStop)
+                decimal massIdx = GetMassIndex(idx, emaPeriod: 9, sumPeriod: 25);                                                     // 36. Mass Index threshold check (reversal bulge ~27)
 
-                // --- 5. VOLUME, STATISTICS, LEVELS & STRUCTURE ---
-                decimal hh = GetHighestHigh(idx, period: 20);                                     // 37. Highest High over N klines (also GetHighestHighRange)
-                decimal ll = GetLowestLow(idx, period: 20);                                       // 38. Lowest Low over N klines (also GetLowestLowRange)
-                decimal volSma = GetVolumeSma(idx, period: 20);                                   // 39. Volume Simple Moving Average
-                decimal rvol = GetRelativeVolume(idx, period: 20);                                // 40. Relative Volume (Volume / VolumeSma)
-
-                var rollingVwapRange = GetRollingVwapRange(count: 10, period: 20);                // 41. Rolling VWAP series
-                var sessionVwapRange = GetSessionVwapRange(count: 10);                            // 42. Session VWAP series (daily reset at 00:00 UTC)
+                                                                           // --- 5. VOLUME, STATISTICS, LEVELS & STRUCTURE ---
+                decimal hh = GetHighestHigh(idx, period: 20);                                                                         // 37. Highest High over N klines (also GetHighestHighRange)
+                decimal ll = GetLowestLow(idx, period: 20);                                                                           // 38. Lowest Low over N klines (also GetLowestLowRange)
+                decimal volSma = GetVolumeSma(idx, period: 20);                                                                       // 39. Volume Simple Moving Average
+                decimal rvol = GetRelativeVolume(idx, period: 20);                                                                    // 40. Relative Volume (Volume / VolumeSma)
+                var rollingVwapRange = GetRollingVwapRange(count: 10, period: 20);                                                    // 41. Rolling VWAP series
+                var sessionVwapRange = GetSessionVwapRange(count: 10);                                                                // 42. Session VWAP series (daily reset at 00:00 UTC)
                 int vwapCrossIdx = priceRange.CrossIndex(sessionVwapRange, out decimal vwapAngle, CrossDirection.Above);
-
-                var obvRange = GetObvRange(count: 10);                                            // 43. Cumulative On-Balance Volume series
+                var obvRange = GetObvRange(count: 10);                                                                                // 43. Cumulative On-Balance Volume series
                 decimal obvSlope = obvRange.Slope();
-
-                var cmfRange = GetCmfRange(count: 10, period: 20);                                // 44. Chaikin Money Flow series (-1..+1)
-                var forceIdxRange = GetForceIndexRange(count: 10, period: 13);                    // 45. Alexander Elder Force Index series
-                var zScoreRange = GetZScoreRange(count: 10, period: 20);                          // 46. Statistical Z-Score series
-                var pivots = GetPivotPoints(idx);                                                 // 47. Standard Pivot Points levels (.Pivot, .R1..R3, .S1..S3)
-                                                                                                  // 48. ZigZag (.PivotValue, .Direction, .LastPivotPrice, .IsSwingHigh, .IsSwingLow).
-                                                                                                  // NOTE: The active last pivot updates dynamically until price reverses by at least deviationPercent; prior pivots remain fixed.
+                var cmfRange = GetCmfRange(count: 10, period: 20);                                                                    // 44. Chaikin Money Flow series (-1..+1)
+                var forceIdxRange = GetForceIndexRange(count: 10, period: 13);                                                        // 45. Alexander Elder Force Index series
+                var zScoreRange = GetZScoreRange(count: 10, period: 20);                                                              // 46. Statistical Z-Score series
+                var pivots = GetPivotPoints(idx);                                                                                     // 47. Standard Pivot Points levels (.Pivot, .R1..R3, .S1..S3)
+                                                                                                                                      // 48. ZigZag (.PivotValue, .Direction, .LastPivotPrice, .IsSwingHigh, .IsSwingLow).
+                                                                                                                                      // NOTE: The active last pivot updates dynamically until price reverses by at least deviationPercent; prior pivots remain fixed.
                 var zigZag = GetZigZag(idx, deviationPercent: 5m, depth: 12);
-                var zigZagLastPivotRange = GetZigZagLastPivotRange(count: 10, deviationPercent: 5m, depth: 12); // Continuous last-pivot price level
-                                                                                                                // --- 3 INTERCHANGEABLE WAYS TO QUERY ANY INDICATOR (DIRECT, SINGLE KLINE, KLINE LIST) ---
-                                                                                                                // 1. Direct strategy / BtcData calls:
+                var zigZagLastPivotRange = GetZigZagLastPivotRange(count: 10, deviationPercent: 5m, depth: 12);                       // Continuous last-pivot price level
+
+                                                                           // --- 6. ADVANCED MOVING AVERAGES (Extended Suite) ---
+                decimal alma = GetAlma(idx, period: 9, offset: 0.85m, sigma: 6m);                                                     // 49. Arnaud Legoux MA (low-lag Gaussian)
+                decimal mcGinley = GetKline(idx).McGinleyDynamic(14);                                                                 // 50. McGinley Dynamic self-adjusting MA
+                decimal zlemaSlope = GetLatestKlines(15).Zlema(14).Slope();                                                           // 51. Zero-Lag EMA geometric trend slope
+                decimal frama = GetFrama(idx, period: 16);                                                                            // 52. Fractal Adaptive Moving Average
+                decimal vidya = BtcData.GetVidya(TimeFrame.TF_1Hour, idx, period: 14, cmoPeriod: 9);                                  // 53. Chande Variable Index Dynamic Average
+                decimal t3 = GetT3(idx, period: 5, volumeFactor: 0.7m);                                                               // 54. Tillson T3 triple-smoothed MA
+                decimal smma = GetKline(idx).Smma(14);                                                                                // 55. Smoothed Moving Average (RMA/Wilder)
+                decimal jma = GetJma(idx, period: 7, phase: 0, power: 2m);                                                            // 56. Jurik adaptive low-lag filter
+
+                                                                            // --- 7. DIRECTIONAL TREND, CHANNELS & VOLATILITY EXTENSIONS ---
+                var vortex = GetVortex(idx, period: 14);                                                                              // 57. Vortex Indicator (.ViPlus, .ViMinus, .IsBullish)
+                int vortexCross = GetLatestKlines(20).VortexPlus(14).CrossIndex(GetLatestKlines(20).VortexMinus(14));                 // VI+ / VI- crossover index
+                var stRsi = GetSuperTrendRsi(idx, rsiPeriod: 14, atrPeriod: 10, multiplier: 2m);                                      // 58. SuperTrend RSI (.Value, .Direction, .IsBullish)
+                int impulse = GetElderImpulse(idx);                                                                                   // 59. Elder Impulse System (-1 bearish, 0 neutral, +1 bullish)
+                decimal chop = BtcData.GetChoppinessIndex(TimeFrame.TF_15Mins, idx, 14);                                              // 60. Choppiness Index (> 61.8 consolidation, < 38.2 trend)
+                decimal stc = GetSchaffTrendCycle(idx, 10, 23, 50, 3);                                                                // 61. Schaff Trend Cycle [0..100]
+                decimal hv = GetHistoricalVolatility(idx, period: 20, annualizationDays: 365);                                        // 62. Annualized Historical Volatility (%)
+                decimal chaikinVol = GetChaikinVolatility(idx, 10, 10);                                                               // 63. Chaikin Volatility spread expansion (%)
+                decimal ulcer = GetUlcerIndex(idx, 14);                                                                               // 64. Ulcer Index downside drawdown stress
+                var atrBands = GetAtrBands(idx, maPeriod: 20, atrPeriod: 14, multiplier: 2m);                                         // 65. ATR Bands (.Upper, .Middle, .Lower)
+                decimal channelWidth = GetPriceChannelWidth(idx, 20);                                                                 // 66. Price Channel Width (%)
+                var accBands = GetKline(idx).AccelerationBands(20, 0.001m);                                                           // 67. Acceleration Bands (.Upper, .Middle, .Lower)
+                decimal stdErr = GetStandardError(idx, 14);                                                                           // 68. Linear Regression Standard Error
+                                                                            // --- 8. MOMENTUM & OSCILLATOR EXTENSIONS ---
+                decimal connorsRsi = GetConnorsRsi(idx, 3, 2, 100);                                                                   // 69. Connors RSI [0..100]
+                var kst = GetKst(idx);                                                                                                // 70. Know Sure Thing (.Kst, .Signal, .Histogram)
+                int kstCross = GetLatestKlines(25).Kst().CrossIndex(GetLatestKlines(25).KstSignal());                                 // KST / Signal crossover index
+                decimal coppock = GetCoppockCurve(idx, 10, 14, 11);                                                                   // 71. Coppock Curve momentum detector
+                decimal dpo = GetDpo(idx, 20);                                                                                        // 72. Non-centered Detrended Price Oscillator
+                decimal bop = GetBalanceOfPower(idx, 14);                                                                             // 73. Balance of Power [-1..+1]
+                var elderRay = GetElderRay(idx, 13);                                                                                  // 74. Elder-Ray Index (.BullPower, .BearPower)
+                var rvi = GetRvi(idx, 10);                                                                                            // 75. Relative Vigor Index (.Rvi, .Signal)
+                decimal rviSlope = GetLatestKlines(15).Rvi(10).Slope();                                                               // RVI momentum slope
+
+                                                                            // --- 9. VOLUME & LIQUIDITY FLOW EXTENSIONS ---
+                decimal adl = GetAdl(idx);                                                                                            // 76. Accumulation/Distribution Line
+                decimal chaikinOsc = GetChaikinOscillator(idx, 3, 10);                                                                // 77. Chaikin Oscillator
+                var klinger = GetKlingerOscillator(idx, 34, 55, 13);                                                                  // 78. Klinger Volume Oscillator (.Kvo, .Signal, .Histogram)
+                int klingerCross = GetLatestKlines(30).KlingerOscillator().CrossIndex(GetLatestKlines(30).KlingerSignal());           // KVO / Signal crossover index
+                decimal eom = GetEaseOfMovement(idx, 14, 10000m);                                                                     // 79. Ease of Movement
+                decimal volOsc = GetVolumeOscillator(idx, 5, 10);                                                                     // 80. Volume Oscillator (%)
+                decimal pvt = GetPriceVolumeTrend(idx);                                                                               // 81. Price Volume Trend
+                decimal nvi = GetNegativeVolumeIndex(idx);                                                                            // 82. Negative Volume Index
+                decimal pvi = GetPositiveVolumeIndex(idx);                                                                            // 83. Positive Volume Index
+                decimal avwap = GetAnchoredVwap(idx, anchorIndex: 50);                                                                // 84. Anchored VWAP (anchored at kline #50)
+                decimal twiggsMf = GetTwiggsMoneyFlow(idx, 21);                                                                       // 85. Twiggs Money Flow [-1..+1]
+                var vwapBands = GetVwapBands(idx, period: 20, stdDevMultiplier: 2m);                                                  // 86. VWAP Standard Deviation Bands (.Upper, .Vwap, .Lower)
+                decimal volDelta = GetVolumeDelta(idx);                                                                               // 87. Single-kline Taker Volume Delta
+                decimal cvd = BtcData.GetCumulativeVolumeDelta(TimeFrame.TF_5Mins, idx);                                              // 88. Cumulative Volume Delta (CVD)
+                decimal cvdSlope = GetLatestKlines(15).CumulativeVolumeDelta().Slope();                                               // CVD order-flow trend slope
+
+                                                                            // --- 10. LEVELS, MARKET STRUCTURE & STATISTICAL EXTENSIONS ---
+                var camPivots = GetCamarillaPivots(idx);                                                                              // 89. Camarilla Pivots (.Pivot, .R1..R4, .S1..S4)
+                var fibPivots = GetFibonacciPivots(idx);                                                                              // 90. Fibonacci Pivots (.Pivot, .R1..R3, .S1..S3)
+                var woodiePivots = GetWoodiePivots(idx);                                                                              // 91. Woodie Pivots (.Pivot, .R1..R2, .S1..S2)
+                var bwmfi = GetMarketFacilitationIndex(idx);                                                                          // 92. Bill Williams MFI (.Bwmfi, .State: 1=Green, 2=Fade, 3=Fake, 4=Squat)
+                decimal fdi = GetFractalDimensionIndex(idx, 30);                                                                      // 93. Fractal Dimension Index (< 1.5 trend, > 1.5 chop)
+                decimal hurst = GetHurstExponent(idx, 100);                                                                           // 94. Hurst Exponent (> 0.5 persistent, < 0.5 mean-reverting)
+                decimal rSquared = GetLinearRegressionRSquared(idx, 14);                                                              // 95. Linear Regression R-Squared [0..1]
+                decimal forecast = GetLinearRegressionForecast(idx, period: 14, offset: 1);                                           // 96. Linear Regression Forecast
+                decimal pctRank = GetPercentRank(idx, 20);                                                                            // 97. Percent Rank [0..100]
+                var priceTypes = GetKline(idx).PriceTypes();                                                                          // 98. Price Types (.Median, .Typical, .Weighted)
+                var ha = GetKline(idx).HeikinAshi();                                                                                  // 99-100. Heikin-Ashi (.Open, .High, .Low, .Close, .IsBullish)
+                                                                                                                                      // --- 3 INTERCHANGEABLE WAYS TO QUERY ANY INDICATOR (DIRECT, SINGLE KLINE, KLINE LIST) ---
+                                                                                                                                      // 1. Direct strategy / BtcData calls:
                 decimal directRsi = GetRsi(idx, period: 14);
                 var btcRsiRange = BtcData.GetRsiRange(TimeFrame.TF_1Hour, count: 10);
-
                 // 2. Fluent on a single kline:
                 decimal fluentSingleRsi = GetKline(idx).Rsi(14);
                 var fluentSingleBb = BtcData.GetKline(TimeFrame.TF_1Hour, idx).BollingerBands();
-
                 // 3. Fluent on kline lists (GetLatestKlines / GetKlinesRange) — directly chainable with .Slope() and .CrossIndex():
                 decimal ema10Slope = GetLatestKlines(20).Ema(EmaPeriod.Ema10).Slope();
                 decimal btcVolSlope = BtcData.GetLatestKlines(TimeFrame.TF_15Mins, 100).VolumeSma().Slope();
