@@ -41,15 +41,30 @@ Best Filters is a high-speed companion utility bundled with both the Free and Pr
 - **Built-in Technical Indicators:** Fast, null-safe access to klines, multi-timeframe EMAs, and standard technical indicators directly inside your strategy.
 - **Debug & Paper Trading Mode:** Test strategies locally with single-thread debug mode or full multi-exchange simulation before going live.
 
-## Built-in Technical Indicators (48 Native Indicators)
+## Built-in Technical Indicators (100 Native Indicators)
 
-QuantTick ships with **48 zero-dependency, on-demand cached technical indicators** engineered in native C# (`decimal` precision). Indicators are computed lazily only when queried and cached per kline tick—delivering near-zero CPU overhead across dozens of concurrent bots.
+QuantTick ships with **100 zero-dependency, on-demand cached technical indicators** engineered in native C# (`decimal` precision). Indicators are computed lazily only when queried and cached per kline tick—delivering near-zero CPU overhead across dozens of concurrent bots.
 
-> **Mathematically Verified Precision:** All 48 native indicators (plus dynamic EMAs) are certified via an automated C# validation suite across 1,000-kline OHLCV datasets against **TradingView (Pine Script)** standard formulas and the **Skender.Stock.Indicators** quantitative reference library—achieving `< 0.001%` (`0.00000%` on standard series) maximum deviation, strict domain-bound enforcement, and zero-repainting guarantees on closed klines, while keeping the distributed runtime 100% dependency-free.
+> **Mathematically Verified Precision:** All 100 native indicators (plus dynamic EMAs) are certified via an automated C# validation suite across 1,000-kline OHLCV datasets against **TradingView (Pine Script)** standard formulas and the **Skender.Stock.Indicators** quantitative reference library achieving **< 0.001%** (`0.00000%` on standard series) maximum deviation, strict domain bound enforcement, and zero repainting guarantees on closed klines, while keeping the distributed runtime 100% dependency-free.
+
+| Category | Included Indicators (100 Total) |
+| :--- | :--- |
+| **Trend & Moving Averages (17)** | `EMA`, `SMA`, `WMA`, `HMA` (Hull), `DEMA`, `TEMA`, `KAMA` (Kaufman Adaptive), `VWMA`, `LinearRegression` (`.Value`, `.Slope`), `ALMA` (Arnaud Legoux), `McGinleyDynamic`, `ZLEMA` (Zero-Lag), `FRAMA` (Fractal Adaptive), `VIDYA` (Chande Variable Index), `T3` (Tillson), `SMMA` (Smoothed), `JMA` (Jurik) |
+| **Directional Trend & Structure (8)** | `SuperTrend` (`.Value`, `.Direction`, `.IsBullish`), `SuperTrendRsi` (`.Value`, `.Direction`, `.IsBullish`), `ADX` (`.Adx`, `.PlusDi`, `.MinusDi`), `Ichimoku` (`.Tenkan`, `.Kijun`, `.SenkouA`, `.SenkouB`, `.Chikou`), `ParabolicSar`, `Aroon` (`.Up`, `.Down`, `.Oscillator`), `Vortex` (`.ViPlus`, `.ViMinus`, `.IsBullish`), `ElderImpulse` (`-1` bearish, `0` neutral, `+1` bullish) |
+| **Momentum & Oscillators (21)** | `RSI`, `ConnorsRsi`, `Stochastic` (`.K`, `.D`), `StochRsi` (`.K`, `.D`), `MACD` (`.Macd`, `.Signal`, `.Histogram`), `CCI`, `WilliamsR`, `ROC`, `MFI`, `UltimateOscillator`, `AwesomeOscillator`, `TRIX` (`.Trix`, `.Signal`), `TSI` (`.Tsi`, `.Signal`), `ChoppinessIndex`, `SchaffTrendCycle`, `KST` (`.Kst`, `.Signal`, `.Histogram`), `CoppockCurve`, `DPO` (Detrended Price Oscillator), `BalanceOfPower`, `ElderRay` (`.BullPower`, `.BearPower`), `RVI` (`.Rvi`, `.Signal`) |
+| **Volatility, Bands & Stops (17)** | `StdDev`, `TrueRange`, `ATR`, `NATR` (Normalized ATR %), `HistoricalVolatility`, `ChaikinVolatility`, `UlcerIndex`, `BollingerBands` (`.Upper`, `.Middle`, `.Lower`, `.Bandwidth`, `.PercentB`), `KeltnerChannels`, `DonchianChannels`, `AtrBands` (`.Upper`, `.Middle`, `.Lower`), `AccelerationBands` (`.Upper`, `.Middle`, `.Lower`), `PriceChannelWidth`, `StandardError`, `StarBands` (`.StarcUpper`, `.StarcLower`), `ChandelierExit` (`.LongStop`, `.ShortStop`), `MassIndex` |
+| **Volume & Liquidity Flow (16)** | `VolumeSma`, `RelativeVolume`, `RollingVwap`, `SessionVwap` (00:00 UTC daily reset), `AnchoredVwap`, `VwapBands` (`.Upper`, `.Vwap`, `.Lower`), `OBV`, `CMF` (Chaikin Money Flow), `TwiggsMoneyFlow`, `ADL` (Accumulation/Distribution), `ChaikinOscillator`, `KlingerOscillator` (`.Kvo`, `.Signal`, `.Histogram`), `EaseOfMovement`, `VolumeOscillator`, `PriceVolumeTrend`, `NegativeVolumeIndex`, `PositiveVolumeIndex`, `ForceIndex`, `VolumeDelta`, `CumulativeVolumeDelta` |
+| **Levels, Market Structure & Statistical (21)** | `HighestHigh`, `LowestLow`, `ZScore`, `PivotPoints` (`.Pivot`, `.R1..R3`, `.S1..S3`), `CamarillaPivots` (`.Pivot`, `.R1..R4`, `.S1..S4`), `FibonacciPivots` (`.Pivot`, `.R1..R3`, `.S1..S3`), `WoodiePivots` (`.Pivot`, `.R1..R2`, `.S1..S2`), `MarketFacilitationIndex` (`.Bwmfi`, `.State`), `FractalDimensionIndex`, `HurstExponent`, `LinearRegressionRSquared`, `LinearRegressionForecast`, `PercentRank`, `PriceTypes` (`.Median`, `.Typical`, `.Weighted`), `HeikinAshi` (`.Open`, `.High`, `.Low`, `.Close`, `.IsBullish`), `ZigZag` (`.PivotValue`, `.Direction`, `.LastPivotPrice`) |
+
+> **Operational Notes:**
+> * **Ichimoku Cloud:** `SenkouA` and `SenkouB` are aligned to the calculation kline index. To read the cloud plotted above the current price, query `idx - 26`.
+> * **ZigZag:** The active last pivot updates dynamically until price reverses by at least `deviationPercent`, while confirmed prior pivots remain fixed.
+> * **AnchoredVwap:** `anchorIndex` references the absolute kline index within the underlying timeframe snapshot (`0` = oldest kline in buffer), ensuring identical output across `GetAnchoredVwap(idx, anchorIndex)`, `GetAnchoredVwapRange(...)`, and `GetLatestKlines(count).AnchoredVwap(anchorIndex)`.
+> * **Discrete / Multi-Level Indicators:** Pure multi-level structures (`PivotPoints`, `CamarillaPivots`, `FibonacciPivots`, `WoodiePivots`, `PriceTypes`, `HeikinAshi`, `ZigZag`) and discrete state classifiers (`ElderImpulse`) return single-kline values/structs and intentionally do not expose `.Range`, `.Slope()`, or `.CrossIndex()` series overloads.
 
 ## Streaming Order Book (20 Levels @ 1000ms or 100ms)
 
-Every streaming bot automatically maintains a lock-free, real-time **20-level Partial Order Book snapshot** (`Bids` & `Asks`) pushed every **1000ms** (default value; adjustable to 100ms) with **zero REST API weight overhead**—available for both the active strategy symbol and **`BtcData`**.
+Every streaming bot automatically maintains a lock-free, real-time **20-level Partial Order Book snapshot** (`Bids` & `Asks`) pushed every **1000ms** (default value; adjustable to 100ms) with **zero REST API weight overhead** available for both the active strategy symbol and **`BtcData`**.
 
 | Method / Property | Description |
 | :--- | :--- |
@@ -65,18 +80,6 @@ Every streaming bot automatically maintains a lock-free, real-time **20-level Pa
 1. **Direct Strategy / `BtcData` Methods:** `GetRsi(idx)`, `GetRsiRange(count: 10)`, `BtcData.GetSuperTrend(TimeFrame.TF_1Hour, idx)`
 2. **Fluent on a Single Kline:** `GetKline(idx).Rsi(14)`, `BtcData.GetKline(TimeFrame.TF_1Hour, idx).BollingerBands()`
 3. **Fluent on Kline Lists (Chainable with `.Slope()` & `.CrossIndex()`):** `GetLatestKlines(20).Rsi(14).Slope()`, `BtcData.GetLatestKlines(TimeFrame.TF_15Mins, 100).VolumeSma().Slope()`
-
-| Category | Included Indicators (48 Total) |
-| :--- | :--- |
-| **Trend & Moving Averages (9)** | `EMA`, `SMA`, `WMA`, `HMA` (Hull), `DEMA`, `TEMA`, `KAMA` (Kaufman Adaptive), `VWMA`, `LinearRegression` (`.Value`, `.Slope`) |
-| **Directional Trend & Structure (5)** | `SuperTrend` (`.Value`, `.Direction`, `.IsBullish`), `ADX` (`.Adx`, `.PlusDi`, `.MinusDi`), `Ichimoku` (`.Tenkan`, `.Kijun`, `.SenkouA`, `.SenkouB`, `.Chikou`), `ParabolicSar`, `Aroon` (`.Up`, `.Down`, `.Oscillator`) |
-| **Momentum & Oscillators (12)** | `RSI`, `Stochastic` (`.K`, `.D`), `StochRsi` (`.K`, `.D`), `MACD` (`.Macd`, `.Signal`, `.Histogram`), `CCI`, `WilliamsR`, `ROC`, `MFI`, `UltimateOscillator`, `AwesomeOscillator`, `TRIX` (`.Trix`, `.Signal`), `TSI` (`.Tsi`, `.Signal`) |
-| **Volatility, Bands & Stops (10)** | `StdDev`, `TrueRange`, `ATR`, `NATR` (Normalized ATR %), `BollingerBands` (`.Upper`, `.Middle`, `.Lower`, `.Bandwidth`, `.PercentB`), `KeltnerChannels`, `DonchianChannels`, `TtmSqueeze` (`.IsSqueezeOn`, `.Momentum`), `ChandelierExit` (`.LongStop`, `.ShortStop`), `MassIndex` |
-| **Volume, Levels & Structure (12)** | `HighestHigh`, `LowestLow`, `VolumeSma`, `RelativeVolume`, `RollingVwap`, `SessionVwap` (00:00 UTC daily reset), `OBV`, `CMF` (Chaikin Money Flow), `ForceIndex`, `ZScore`, `PivotPoints` (`.Pivot`, `.R1..R3`, `.S1..S3`), `ZigZag` (`.PivotValue`, `.Direction`, `.LastPivotPrice`) |
-
-> **Operational Notes:**
-> - **Ichimoku Cloud:** `SenkouA` and `SenkouB` are aligned to the calculation kline index. To read the cloud plotted above the current price, query `idx - 26`.
-> - **ZigZag:** The active last pivot updates dynamically until price reverses by at least `deviationPercent`, while confirmed prior pivots remain fixed.
 
 ## Security & Zero-Trust Network Isolation
 
