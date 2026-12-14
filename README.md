@@ -11,15 +11,17 @@ Built over 5 years of R&D, **QuantTick** is a real-time algorithmic trading engi
 
 While the public SDK packaging and modern UI are currently being finalized, QuantTick's core execution engine has been running continuously 24/7 in live production for over 4 years. Every architectural safeguard—from massive stream multiplexing to order book synchronization—was forged under real market volatility:
 
-- Dynamic Market-Wide Coverage (~500 Pairs) & Continuous Auto-Rotation (Up to 1,024 Real-Time Streams): Engineered to handle up to 1,024 simultaneous real-time WebSocket streams with near-zero CPU overhead. Rather than locking you into a static watchlist, QuantTick scans ~350+ dormant pairs in lightweight Raw Mode alongside your active Real-Time Streaming slots (e.g., 142 pairs across 6 timeframes + live 20-level Order Books):
+- **Dynamic Market-Wide Coverage (~500 Pairs) & Continuous Auto-Rotation (Up to 1.024 Real-Time Streams):** Engineered to handle up to 1.024 simultaneous real-time WebSocket streams with near-zero CPU overhead. Rather than locking you into a static watchlist, QuantTick scans ~350+ dormant pairs in lightweight Raw Mode alongside your active Real-Time Streaming slots (e.g., 142 pairs across 6 timeframes + live 20-level Order Books):
 
-- Staggered Multi-Timeframe Raw Evaluation: Each dormant Raw pair runs on its own independent 1-hour internal timer—preventing synchronized API request spikes—and refreshes its historical klines across all active timeframes before being scored via your custom C# ranking logic (CalculateSymbolAverage()).
+- **Staggered Multi-Timeframe Raw Evaluation:** Each dormant Raw pair runs on its own independent 1-hour internal timer—preventing synchronized API request spikes—and refreshes its historical klines across all active timeframes before being scored via your custom C# ranking logic (CalculateSymbolAverage()).
 
-- Real-Time Streaming & Instant Demotion: Active Streaming pairs are evaluated continuously in real time—the exact moment a coin loses its qualifying score, it is immediately demoted back to Raw Mode (starting a fresh 1-hour timer cycle), freeing up its WebSocket slot for surging pairs. If all Streaming slots are full, incoming high-scoring coins automatically displace the lowest-ranked active pair.
+- **Real-Time Streaming & Instant Demotion:** Active Streaming pairs are evaluated continuously in real time. The exact moment a coin loses its qualifying score, it is immediately demoted back to Raw Mode (starting a fresh 1-hour timer cycle), freeing up its WebSocket slot for surging pairs. If all Streaming slots are full, incoming high-scoring coins automatically displace the lowest-ranked active pair.
 
-- Order-Aware Lifecycle Protection: The BotScheduler never demotes a Streaming pair while an order is open—guaranteeing uninterrupted 500ms position management (ManageOpenOrdersAsync()) until exit, after which the coin is immediately routed to Raw Mode if it no longer qualifies.
+- **Order-Aware Lifecycle Protection:** QuantTick never demotes a Streaming pair while an order is open—guaranteeing uninterrupted 500ms position management (ManageOpenOrdersAsync()) until exit, after which the coin is immediately routed to Raw Mode if it no longer qualifies.
 
-- Instant Golden & Blocked Overrides: You retain full manual control at all times. Flagging any coin as Golden immediately pins it to permanent Real-Time Streaming (bypassing ranking thresholds), while flagging a coin as Blocked instantly locks it out of Streaming (keeping it in lightweight hourly Raw data sync)—with state transitions applied immediately at runtime without restarting the engine.
+- **Instant Golden & Blocked Overrides:** You retain full manual control at all times. Flagging any coin as Golden immediately pins it to permanent Real-Time Streaming (bypassing ranking thresholds), while flagging a coin as Blocked instantly locks it out of Streaming (keeping it in lightweight hourly Raw data sync)—with state transitions applied immediately at runtime without restarting the engine.
+
+- **Self-Tuning AutoAverage Mode:** Optionally enable AutoAverage to let the engine dynamically recalibrate the qualifying Average threshold every minute based on live market activity—automatically loosening the filter during quiet markets so your Streaming slots never sit idle, and tightening it during high-volatility surges to maintain an optimal number of active streams within your safe bandwidth margin.
 
 ---
 
