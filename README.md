@@ -1,8 +1,8 @@
 # QuantTick
 
-> **Status: Work In Progress (WIP)** — QuantTick is currently under active development. Documentation, examples, and NuGet packages will be published here soon.
+> **Status: Work In Progress (WIP)** — Application is currently under active development. Documentation, examples, and NuGet packages will be published here soon.
 
-**QuantTick** is a multi-exchange algorithmic trading SDK for **.NET 10** (`net10.0-windows`) designed for quantitative traders and C# developers.
+**QuantTick** is a **100% AI Friendly** multi-exchange algorithmic trading SDK for **.NET 10** (`net10.0-windows`) designed for quantitative traders and C# developers.
 Built over 5 years of R&D, **QuantTick** is a real-time algorithmic trading engine and native WinForms desktop workstation.
 
 ---
