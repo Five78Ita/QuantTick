@@ -7,6 +7,19 @@ Built over 5 years of R&D, **QuantTick** is a real-time algorithmic trading engi
 
 ---
 
+## Contents
+
+- [4+ Years of 24/7 Live Production & High-Throughput Architecture](#-4-years-of-247-live-production--high-throughput-architecture)
+  - [Best Orders Filters Optimizer (Included in Free & Pro)](#-best-orders-filters-optimizer-included-in-free--pro)
+- [Core Innovations](#core-innovations)
+- [Key Features](#key-features)
+- [Editions](#editions)
+- [Developer Experience & C# Strategy API](#developer-experience--c-strategy-api)
+- [Built-in Technical Indicators (100 Native Indicators)](#built-in-technical-indicators-100-native-indicators)
+- [Streaming Order Book (20 Levels @ 1000ms or 100ms)](#streaming-order-book-20-levels--1000ms-or-100ms)
+- [Quick Preview (Upcoming API)](#quick-preview-upcoming-api)
+- [Security & Zero-Trust Network Isolation](#security--zero-trust-network-isolation)
+
 ## 🛡️ 4+ Years of 24/7 Live Production & High-Throughput Architecture
 
 While the public SDK packaging and modern UI are currently being finalized, QuantTick's core execution engine has been running continuously 24/7 in live production for over 4 years. Every architectural safeguard—from massive stream multiplexing to order book synchronization—was forged under real market volatility:
@@ -39,6 +52,31 @@ Best Filters is a high-speed companion utility bundled with both the Free and Pr
 
 ---
 
+## Key Features
+
+- **Multi-Exchange Connectivity:** Native support for **Binance**, **Kraken**, **OKX**, **Crypto.com** and **Nexo** real-time market streams and order execution.
+- **Built-in WinForms Dashboard:** Ready-to-use desktop interface with live charts, multi-timeframe monitoring, strategy controls, and execution logs.
+- **Zero-Friction Strategy API:** Define your own technique `enum`, inherit from `TradingStrategy`, and implement clean C# logic with full IntelliSense support.
+- **Built-in Technical Indicators:** Fast, null-safe access to klines, multi-timeframe EMAs, and standard technical indicators directly inside your strategy.
+- **Debug & Paper Trading Mode:** Test strategies locally with single-thread debug mode or full multi-exchange simulation before going live.
+
+## Editions
+
+| Feature | Free Edition | Pro Edition |
+| :--- | :---: | :---: |
+| Built-in WinForms UI & Live Charts | Yes | Yes |
+| Custom C# Strategy Development & Debug | Yes | Yes |
+| Paper Trading / Simulation | Yes | Yes |
+| Live Order Execution (`Buy` / `Sell`) | — | Yes |
+| Best Orders Filters Optimizer (~1.8B combinations) | Yes | Yes |
+| Geometric Trend Slope Analytics (`Slope()` on Klines & EMAs) | Yes | Yes |
+| Crossover Detection & Angle Analytics (`CrossIndex()`) | Yes | Yes |
+| Emergency Global Kill Switch (`PanicClose`) | Yes | Yes |
+| 100 Native Technical Indicators | Yes | Yes |
+| Real-Time WebSocket Streaming (Klines & 20-Level Order Book) | BTC Only | All Coins |
+
+> **Free vs. Pro Market Data Feed:** In the **Free Edition**, live real-time WebSocket streaming (klines and 20-level Order Book) is active exclusively for **BTC**, while all other symbols run on a **simulated 1-minute kline feed with a 24-hour delay**—ideal for strategy prototyping, backtesting, and paper simulation. Upgrading to the **Pro Edition** unlocks full real-time WebSocket streaming, live Order Book depth, and live order execution across all supported symbols and Exchanges.
+
 ## Developer Experience & C# Strategy API
 
 - **Zero-Friction Architecture**: Inherit from `TradingStrategy` and implement core override methods (`CalculateSymbolAverage`, `Analyze`, and `ManageOpenOrdersAsync`).
@@ -50,14 +88,6 @@ Best Filters is a high-speed companion utility bundled with both the Free and Pr
 - **Market & Limit Order Execution (`RequestBuyMarket` / `RequestBuyLimit`)**: Submit immediate Market entries or precision-rounded Limit orders with mandatory expiration timeouts, optional per-order position sizing (`size`), and automatic exchange filter/capability verification—cleaning up unfilled expired Limit orders safely without polluting trade reports.  
 
 ---
-
-## Key Features
-
-- **Multi-Exchange Connectivity:** Native support for **Binance**, **Kraken**, **OKX**, **Crypto.com** and **Nexo** real-time market streams and order execution.
-- **Built-in WinForms Dashboard:** Ready-to-use desktop interface with live charts, multi-timeframe monitoring, strategy controls, and execution logs.
-- **Zero-Friction Strategy API:** Define your own technique `enum`, inherit from `TradingStrategy`, and implement clean C# logic with full IntelliSense support.
-- **Built-in Technical Indicators:** Fast, null-safe access to klines, multi-timeframe EMAs, and standard technical indicators directly inside your strategy.
-- **Debug & Paper Trading Mode:** Test strategies locally with single-thread debug mode or full multi-exchange simulation before going live.
 
 ## Built-in Technical Indicators (100 Native Indicators)
 
@@ -98,34 +128,6 @@ Every streaming bot automatically maintains a lock-free, real-time **20-level Pa
 1. **Direct Strategy / `BtcData` Methods:** `GetRsi(idx)`, `GetRsiRange(count: 10)`, `BtcData.GetSuperTrend(TimeFrame.TF_1Hour, idx)`
 2. **Fluent on a Single Kline:** `GetKline(idx).Rsi(14)`, `BtcData.GetKline(TimeFrame.TF_1Hour, idx).BollingerBands()`
 3. **Fluent on Kline Lists (Chainable with `.Slope()` & `.CrossIndex()`):** `GetLatestKlines(20).Rsi(14).Slope()`, `BtcData.GetLatestKlines(TimeFrame.TF_15Mins, 100).VolumeSma().Slope()`
-
-## Security & Zero-Trust Network Isolation
-
-**QuantTick** is built with a strict local-first security model:
-- **Local DPAPI Encryption:** All API keys, secrets, and passphrases are encrypted at rest using **Windows Data Protection API (DPAPI)** (`CurrentUser` scope) and never leave your machine.
-- **Zero External Telemetry:** QuantTick connects exclusively to the official exchange endpoints you configure (and `https://gumroad.com` solely for Pro license verification).
-
-### Recommended Hardening for Live Trading
-1. **Disable Withdrawals & Transfers:** Always disable Withdrawal & Transfers permissions when generating API keys on your exchange.
-2. **Enable IP Whitelisting:** Restrict when possible each API key on your exchange account to the static public IP of your workstation or VPS.
-3. **Optional Windows Firewall Lockdown (Open-Source PowerShell Script):** Because you compile your own executable in .NET 10, you can enforce OS-level network isolation so your bot binary can **only** communicate with official exchange endpoints and Gumroad, blocking any other outbound traffic (text at the end in Program.Example below).
-
-## Editions
-
-| Feature | Free Edition | Pro Edition |
-| :--- | :---: | :---: |
-| Built-in WinForms UI & Live Charts | Yes | Yes |
-| Custom C# Strategy Development & Debug | Yes | Yes |
-| Paper Trading / Simulation | Yes | Yes |
-| Live Order Execution (`Buy` / `Sell`) | — | Yes |
-| Best Orders Filters Optimizer (~1.8B combinations) | Yes | Yes |
-| Geometric Trend Slope Analytics (`Slope()` on Klines & EMAs) | Yes | Yes |
-| Crossover Detection & Angle Analytics (`CrossIndex()`) | Yes | Yes |
-| Emergency Global Kill Switch (`PanicClose`) | Yes | Yes |
-| 100 Native Technical Indicators | Yes | Yes |
-| Real-Time WebSocket Streaming (Klines & 20-Level Order Book) | BTC Only | All Coins |
-
-> **Free vs. Pro Market Data Feed:** In the **Free Edition**, live real-time WebSocket streaming (klines and 20-level Order Book) is active exclusively for **BTC**, while all other symbols run on a **simulated 1-minute kline feed with a 24-hour delay**—ideal for strategy prototyping, backtesting, and paper simulation. Upgrading to the **Pro Edition** unlocks full real-time WebSocket streaming, live Order Book depth, and live order execution across all supported symbols and Exchanges.
 
 ## Quick Preview (Upcoming API)
 
@@ -231,7 +233,13 @@ namespace MyCustomBot
         // Executed on each market update for the active symbol and timeframe.
         public override void Analyze()
         {
-            #region TECHNICAL INDICATORS EXAMPLES (100 NATIVES + RANGE, SLOPE & CROSSOVER)
+```
+
+<details>
+<summary><b>Click to expand 100 Native Technical Indicators C# Examples</b></summary>
+
+```csharp
+#region TECHNICAL INDICATORS EXAMPLES (100 NATIVES + RANGE, SLOPE & CROSSOVER)
 
             int idx = GetKlinesIndexMax() - 2;                             // Last closed kline (use GetKlinesIndexMax() - 1 for the current open kline)
             if (idx >= 0)
@@ -439,6 +447,11 @@ namespace MyCustomBot
                 int listCrossIdx = latestRsiSeries.CrossIndex(latestSmaSeries, out decimal listCrossAngle, CrossDirection.Above);
             }
             #endregion
+```
+
+</details>
+
+```csharp
 
             // Check if the technique is now enabled and available in the current time slot/settings:
             if (IsTechniqueNowAvail(CustomTechniques.DemoTechniqueA))
@@ -630,56 +643,63 @@ namespace MyCustomBot
         }
     }
 }
-// ====================================================================================
-// OPTIONAL API SECURITY - ZERO-TRUST NETWORK LOCKDOWN (WINDOWS FIREWALL)
-// ====================================================================================
-// QuantTick encrypts API keys locally using Windows DPAPI (CurrentUser scope)
-// and never transmits credentials to external servers.
-//
-// For maximum security in live trading, we strongly recommend:
-// 1. Disabling "Withdrawals & Transfers" permissions on all Exchange API keys.
-//
-// 2. If available enabling IP Whitelisting on your Exchange account for your PC/VPS IP.
-//
-// 3. (Optional) Restricting your compiled executable (e.g., MyCustomBot.exe)
-//    via Windows Defender Firewall so it can ONLY communicate with official
-//    exchange endpoints. Save and run the open-source PowerShell snippet below
-//    as Administrator:
-//
-//    $ExePath = "C:\Path\To\Your\bin\Release\net10.0-windows\MyCustomBot.exe"
-//        $Domains = @(
-//        # Binance (Spot REST & WebSocket Streams)
-//        "api.binance.com", "api1.binance.com", "api2.binance.com", "api3.binance.com", "stream.binance.com",
-//        # Kraken (Spot REST & WebSocket Streams)
-//        "api.kraken.com", "ws.kraken.com",
-//        # OKX (Global, Europe/EEA, US & WebSocket Streams)
-//        "www.okx.com", "ws.okx.com", "eea.okx.com", "wseea.okx.com", "us.okx.com", "wsus.okx.com",
-//        # Crypto.com (Exchange REST, WebSocket & UAT Sandbox)
-//        "api.crypto.com", "stream.crypto.com", "uat-api.3ona.co", "uat-stream.3ona.co",
-//        # Nexo Pro (Spot REST)
-//        "pro-api.nexo.io",
-//        # Gumroad (Pro Edition License Verification)
-//        "api.gumroad.com"
-//    )
-//
-//    $IPs = $Domains | ForEach-Object {
-//        (Resolve-DnsName $_ -Type A -ErrorAction SilentlyContinue).IPAddress
-//    } | Select-Object -Unique
-//    New-NetFirewallRule -DisplayName "QuantTick Bot - Allow Exchanges" `
-//        -Direction Outbound -Program $ExePath -RemoteAddress $IPs -Action Allow
-//    New-NetFirewallRule -DisplayName "QuantTick Bot - Block All Other Outbound" `
-//        -Direction Outbound -Program $ExePath -Action Block
-//
-//
-//    EXTRAS
-//
-//    Tip: Schedule this .ps1 script to run daily (with highest privileges) via Windows Task Scheduler
-//    to keep cloud exchange IPs automatically refreshed. Just add this single line right before
-//    New-NetFirewallRule in the script above so old rules are cleaned up before recreating them:
-//
-//    Remove-NetFirewallRule -DisplayName "QuantTick Bot - Allow Exchanges", "QuantTick Bot - Block All Other Outbound" -ErrorAction SilentlyContinue
-//
-// ====================================================================================
 ```
+
+## Security & Zero-Trust Network Isolation
+
+**QuantTick** is built with a strict local-first security model:
+- **Local DPAPI Encryption:** All API keys, secrets, and passphrases are encrypted at rest using **Windows Data Protection API (DPAPI)** (`CurrentUser` scope) and never leave your machine.
+- **Zero External Telemetry:** QuantTick connects exclusively to the official exchange endpoints you configure (and `https://gumroad.com` solely for Pro license verification).
+
+### Recommended Hardening for Live Trading
+1. **Disable Withdrawals & Transfers:** Always disable Withdrawal & Transfers permissions when generating API keys on your exchange.
+2. **Enable IP Whitelisting:** Restrict when possible each API key on your exchange account to the static public IP of your workstation or VPS.
+3. **Optional Windows Firewall Lockdown (Open-Source PowerShell Script):** Because you compile your own executable in .NET 10, you can enforce OS-level network isolation so your bot binary can **only** communicate with official exchange endpoints and Gumroad, blocking any other outbound traffic (text at the end in Program.Example below).
+
+<details>
+<summary><b>Click to expand PowerShell Windows Firewall Lockdown Script</b></summary>
+
+```powershell
+via Windows Defender Firewall so it can ONLY communicate with official
+   exchange endpoints. Save and run the open-source PowerShell snippet below
+   as Administrator:
+
+   $ExePath = "C:\Path\To\Your\bin\Release\net10.0-windows\MyCustomBot.exe"
+       $Domains = @(
+       # Binance (Spot REST & WebSocket Streams)
+       "api.binance.com", "api1.binance.com", "api2.binance.com", "api3.binance.com", "stream.binance.com",
+       # Kraken (Spot REST & WebSocket Streams)
+       "api.kraken.com", "ws.kraken.com",
+       # OKX (Global, Europe/EEA, US & WebSocket Streams)
+       "www.okx.com", "ws.okx.com", "eea.okx.com", "wseea.okx.com", "us.okx.com", "wsus.okx.com",
+       # Crypto.com (Exchange REST, WebSocket & UAT Sandbox)
+       "api.crypto.com", "stream.crypto.com", "uat-api.3ona.co", "uat-stream.3ona.co",
+       # Nexo Pro (Spot REST)
+       "pro-api.nexo.io",
+       # Gumroad (Pro Edition License Verification)
+       "api.gumroad.com"
+   )
+
+   $IPs = $Domains | ForEach-Object {
+       (Resolve-DnsName $_ -Type A -ErrorAction SilentlyContinue).IPAddress
+   } | Select-Object -Unique
+   New-NetFirewallRule -DisplayName "QuantTick Bot - Allow Exchanges" `
+       -Direction Outbound -Program $ExePath -RemoteAddress $IPs -Action Allow
+   New-NetFirewallRule -DisplayName "QuantTick Bot - Block All Other Outbound" `
+       -Direction Outbound -Program $ExePath -Action Block
+
+
+   EXTRAS
+
+   Tip: Schedule this .ps1 script to run daily (with highest privileges) via Windows Task Scheduler
+   to keep cloud exchange IPs automatically refreshed. Just add this single line right before
+   New-NetFirewallRule in the script above so old rules are cleaned up before recreating them:
+
+   Remove-NetFirewallRule -DisplayName "QuantTick Bot - Allow Exchanges", "QuantTick Bot - Block All Other Outbound" -ErrorAction SilentlyContinue
+
+```
+```
+
+</details>
 
 *Copyright © 2026 Fabio Gordiano. All rights reserved.*
