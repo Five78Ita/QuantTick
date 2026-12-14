@@ -696,8 +696,6 @@ via Windows Defender Firewall so it can ONLY communicate with official
    New-NetFirewallRule in the script above so old rules are cleaned up before recreating them:
 
    Remove-NetFirewallRule -DisplayName "QuantTick Bot - Allow Exchanges", "QuantTick Bot - Block All Other Outbound" -ErrorAction SilentlyContinue
-
-```
 ```
 
 </details>
