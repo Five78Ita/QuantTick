@@ -24,7 +24,7 @@ Built over 5 years of R&D, **QuantTick** is a real-time algorithmic trading engi
 
 While the public SDK packaging and modern UI are currently being finalized, QuantTick's core execution engine has been running continuously 24/7 in live production for over 4 years. Every architectural safeguard—from massive stream multiplexing to order book synchronization—was forged under real market volatility:
 
-- **Dynamic Market-Wide Coverage (~500 Pairs) & Continuous Auto-Rotation (Up to 1.024 Real-Time Streams):** Engineered to handle up to 1.024 simultaneous real-time WebSocket streams with near-zero CPU overhead. Rather than locking you into a static watchlist, QuantTick scans ~350+ dormant pairs in lightweight Raw Mode alongside your active Real-Time Streaming slots (e.g., 142 pairs across 6 timeframes + live 20-level Order Books):
+- **Dynamic Market-Wide Coverage (~500 Pairs) & Continuous Auto-Rotation (Up to 1024 Real-Time Streams):** Engineered to handle up to 1024 simultaneous real-time WebSocket streams with near-zero CPU overhead. Rather than locking you into a static watchlist, QuantTick scans ~350+ dormant pairs in lightweight Raw Mode alongside your active Real-Time Streaming slots (e.g., 142 pairs across 6 timeframes + live 20-level Order Books):
 
   - **Staggered Multi-Timeframe Raw Evaluation:** Each dormant Raw pair runs on its own independent 1-hour internal timer—preventing synchronized API request spikes—and refreshes its historical klines across all active timeframes before being scored via your custom C# ranking logic (CalculateSymbolAverage()).
 
@@ -486,7 +486,7 @@ namespace MyCustomBot
 
             if (IsTechniqueNowAvail(CustomTechniques.DemoTechniqueB))
             {
-                #region STREAMING ORDER BOOK EXAMPLES (20 LEVELS @ 500MS)
+                #region STREAMING ORDER BOOK EXAMPLES (20 LEVELS @ 100MS or 1000MS)
 
                 var orderBook = GetOrderBook(); // Real-time 20-level snapshot updated every 1000ms or 100ms while streaming
                 if (orderBook.HasData)
