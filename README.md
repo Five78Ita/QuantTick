@@ -86,6 +86,7 @@ Best Filters is a high-speed companion utility bundled with both the Free and Pr
 - **Geometric Trend & Crossover Analytics**: Zero-allocation extension methods returning real degrees—measure outlier-filtered trend angles (`Slope()` in `[-90°, +90°]`) and detect timeframe-validated crossovers with exact intersection angles (`CrossIndex(...)` in `[0°, 90°]`).
 - **Dynamic Live Order Adjustments**: Combine percentage-based (`IncrementTakeProfitAndStopLossPercent`) and fixed-price (`IncrementTakeProfitAndStopLossPrice`) TP/SL steps infinitely on open positions without cumulative rounding drift.
 - **Market & Limit Order Execution (`RequestBuyMarket` / `RequestBuyLimit`)**: Submit immediate Market entries or precision-rounded Limit orders with mandatory expiration timeouts, optional per-order position sizing (`size`), and automatic exchange filter/capability verification—cleaning up unfilled expired Limit orders safely without polluting trade reports.  
+- **Unified Multi-Exchange Order Execution & Partial-Fill Reconciliation (`Buy` & `Sell`):** Deterministic order lifecycle management across **Binance**, **Kraken**, **OKX**, **Crypto.com**, and **Nexo** (`Filled`, `PartiallyFilled`, and `Rejected` states). Automatically verifies post-trade execution fills, cancels unfilled Limit remainders on partial buys, handles sub-minimum dust residuals on partial exits while scaling active positions proportionally across memory and SQLite persistence, and triggers single-shot critical email alerts on failed liquidations.
 
 ---
 
